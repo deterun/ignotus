@@ -1,0 +1,6 @@
+name: "ignotus"
+displayName: "Ignotus-Mod" //what displays in the mod selection menu
+author: "ME"
+description: "Adds the [#33eeee]Diamond[] resource.\n\nThis mod also adds more than just diamonds. It also adds enhanced versions of vanilla production blocks, as well as units, technology, and more."
+version: "[#9cb6f4]4.0.0[]"
+minGameVersion: "156"
