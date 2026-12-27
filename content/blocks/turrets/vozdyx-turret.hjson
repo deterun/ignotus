@@ -1,0 +1,74 @@
+type: PowerTurret
+size: 3
+health: 430
+armor: 3
+requirements: [
+debris/150
+stannum/75
+babbit/80
+redcozem/50
+]
+category: turret
+research: rust-turret
+localizedName: "Воздухан"
+description: "Подо Львовом ветер дует, Теллод, видимо, колдует."
+name: vozdyx-turret
+ammoPerShot: 1
+shootType: {
+  type: basicBulletType
+  sprite: circle-bullet
+  speed: 5
+  damage: 150
+  lifetime: 100
+  width: 20
+  height: 20
+  knockback: 10
+  splashDamage: 3
+  chargeTime: 15
+}
+reload: 75
+range: 500
+recoil: 3
+shootY: 6
+shootX: 6
+researchCostMultiplier: 0.1
+
+consumes: {
+    power: 3
+    coolant: {
+        amount: 0.2
+        optional: true
+    }
+}
+buildCostMultiplier: 0.9
+drawer: {
+    type: DrawMulti
+    drawers: [
+        {
+            type: DrawTurret
+            basePrefix: "rotor-"
+            parts: [
+                {
+                    type: RegionPart
+                    suffix: "-barrel"
+                    progress: recoil
+                    moveX: 0
+                    moveY: -3
+                    moveRot: 0
+                    x: -3
+                    y: -1
+                    mirror: false
+                    turretLayer: 3
+                    xScl: 1.5       
+                    yScl: 1.5
+                }
+            ]
+        }
+        {
+            type: DrawRegion
+            suffix: "-rotor"
+            spinSprite: true
+            rotateSpeed: 2.5
+        }
+    ]
+}

@@ -1,0 +1,369 @@
+# ═══════════════════════════════════════════════════════════════════
+#  FULGUR  ·  наземный штурмовой шагоход (T2, уровень Mace / Atrax)
+#  путь: content/units/fulgur.hjson
+#  имя контента берётся из имени файла  ->  "fulgur-mod-fulgur"
+# ═══════════════════════════════════════════════════════════════════
+
+type: mech        # mech | legs | tank | naval | crawl | hover | flying | payload
+
+# ───────────────────────────── КОРПУС ─────────────────────────────
+health: 560
+armor: 5
+hitSize: 10
+speed: 0.62           # мировых единиц за тик (у Mace ~0.5)
+rotateSpeed: 4.2
+accel: 0.09
+drag: 0.12
+range: 112            # ~14 тайлов, считается по оружию
+targetAir: true
+targetGround: true
+faceTarget: true
+canDrown: true
+itemCapacity: 45
+buildSpeed: 0.7       # умеет достраивать чертежи, но медленно
+ammoType: { type: ItemAmmoType, item: graphite, ammoMultiplier: 3 }
+immunities: [ burning, tarred ]
+
+# анимация шага (чисто косметика, но без неё юнит "скользит")
+mechStride: 4.4
+mechSideSway: 0.58
+mechFrontSway: 0.12
+mechStepParticles: true
+mechStepShake: 0.22
+mechLegColor: "5f6678"
+
+# ────────────────────── СПОСОБНОСТИ (ABILITIES) ───────────────────
+abilities: [
+  {
+    # аура щита союзникам рядом
+    type: ShieldRegenFieldAbility
+    amount: 40
+    max: 160
+    reload: 260
+    range: 56
+    applyEffect: shieldApply
+    activeEffect: shieldWave
+  }
+  {
+    # искры из-под ног при движении
+    type: MoveEffectAbility
+    effect: {
+      type: ParticleEffect
+      particles: 2
+      lifetime: 22
+      line: true
+      lenFrom: 4
+      lenTo: 0
+      strokeFrom: 1.3
+      strokeTo: 0
+      length: 9
+      cone: 45
+      colorFrom: "ffd37fff"
+      colorTo: "ff7b4400"
+    }
+    parentizeEffects: true
+    rotateEffect: true
+    interval: 5
+    minVelocity: 0.06
+    y: -5
+    color: "ffd37f"
+  }
+]
+
+# ─────────────────────── СМЕРТЬ: СВОЙ ВЗРЫВ ───────────────────────
+deathExplosionEffect: {
+  type: MultiEffect
+  effects: [
+    { type: WaveEffect, lifetime: 26, sizeFrom: 0, sizeTo: 46, strokeFrom: 5, strokeTo: 0, colorFrom: "fff2cbff", colorTo: "ff7b44ff" }
+    { type: ParticleEffect, particles: 18, lifetime: 42, length: 44, baseLength: 4, sizeFrom: 4, sizeTo: 0, colorFrom: "ffb648ff", colorTo: "5a5a5a00" }
+    { type: ParticleEffect, particles: 10, lifetime: 30, line: true, lenFrom: 12, lenTo: 0, strokeFrom: 2.4, strokeTo: 0, length: 55, colorFrom: "ffd37fff", colorTo: "ff5a3cff" }
+  ]
+}
+
+# ═══════════════════════════ ОРУЖИЕ ════════════════════════════════
+weapons: [
+
+  # ───── 1. ГЛАВНОЕ ОРУДИЕ: дробовой залп из трёх снарядов ─────
+  {
+    name: "fulgur-cannon"     # sprites/units/fulgur-cannon.png
+    x: 0                      # по центру корпуса
+    y: 1.5
+    shootY: 7.5
+    mirror: false
+    rotate: true              # башня доворачивается сама
+    rotateSpeed: 3.6
+    reload: 58
+    recoil: 3.4
+    recoilTime: 26
+    shake: 1.6
+    inaccuracy: 2.5
+    shootCone: 18
+    shootSound: shootBig
+    ejectEffect: casing2
+    smokeEffect: shootBigSmoke
+    shootStatus: slow         # отдача: юнит чуть тормозит во время залпа
+    shootStatusDuration: 24
+    minWarmup: 0.85           # башня "раскручивается" перед выстрелом
+    shootWarmupSpeed: 0.08
+
+    shoot: {
+      type: ShootSpread
+      shots: 3
+      spread: 6.5
+      shotDelay: 3
+    }
+
+    # ─── КРАСИВАЯ АНИМАЦИЯ: подвижные части башни ───
+    parts: [
+      {
+        # две боковые лопасти расходятся в стороны при отдаче
+        type: RegionPart
+        suffix: "-blade"      # sprites/units/fulgur-cannon-blade.png
+        mirror: true
+        under: true
+        progress: recoil
+        moveX: 1.1
+        moveY: -1.4
+        moveRot: -24
+        heatColor: "ff7b44ff"
+        heatProgress: heat
+      }
+      {
+        # три вращающихся треугольника-ореола, растут по warmup
+        type: HaloPart
+        progress: warmup
+        color: "ffb648ff"
+        layer: 110
+        y: 2
+        haloRadius: 5.5
+        haloRotateSpeed: 1.7
+        shapes: 3
+        tri: true
+        radius: 1.4
+        triLength: 0
+        triLengthTo: 5
+      }
+      {
+        # ударная волна из дула в момент выстрела
+        type: ShapePart
+        progress: recoil
+        color: "ffd37fff"
+        layer: 110
+        y: 7.5
+        circle: true
+        hollow: true
+        stroke: 0
+        strokeTo: 2.6
+        radius: 1
+        radiusTo: 9
+      }
+      {
+        # крестовая вспышка-блик
+        type: FlarePart
+        progress: recoil
+        color: "ffe9b0ff"
+        layer: 110
+        y: 7.5
+        radius: 0
+        radiusTo: 30
+        stroke: 3.4
+        rotation: 45
+        followRotation: true
+      }
+    ]
+
+    # ─── эффект выстрела: волна + искры + дым ───
+    shootEffect: {
+      type: MultiEffect
+      effects: [
+        {
+          type: WaveEffect
+          lifetime: 12
+          sizeFrom: 0
+          sizeTo: 26
+          strokeFrom: 3.2
+          strokeTo: 0
+          colorFrom: "fff2cbff"
+          colorTo: "ffb648ff"
+        }
+        {
+          type: ParticleEffect
+          particles: 11
+          lifetime: 24
+          line: true
+          lenFrom: 9
+          lenTo: 0
+          strokeFrom: 2.1
+          strokeTo: 0
+          length: 32
+          baseLength: 5
+          cone: 26
+          colorFrom: "ffe9b0ff"
+          colorTo: "ff7b4400"
+        }
+        {
+          type: ParticleEffect
+          particles: 5
+          lifetime: 36
+          sizeFrom: 3.5
+          sizeTo: 0
+          length: 16
+          cone: 40
+          colorFrom: "8a8a8aff"
+          colorTo: "3a3a3a00"
+        }
+      ]
+    }
+
+    # ─────────────── СНАРЯД ───────────────
+    bullet: {
+      type: BasicBulletType
+      damage: 22
+      speed: 3.9
+      lifetime: 32            # дальность = speed * lifetime ≈ 125
+      width: 9
+      height: 14
+      hitSize: 5
+      knockback: 0.45
+      pierce: true
+      pierceCap: 2
+      pierceBuilding: false
+      frontColor: "fff2cbff"
+      backColor: "ffb648ff"
+      trailLength: 13
+      trailWidth: 1.8
+      trailColor: "ffc46bff"
+      status: burning
+      statusDuration: 180
+      shootEffect: none        # уже нарисовали вручную выше
+      smokeEffect: none
+
+      # молнии при попадании
+      lightning: 2
+      lightningLength: 6
+      lightningDamage: 6
+      lightningColor: "ffd37fff"
+
+      # 4 осколка веером
+      fragBullets: 4
+      fragAngle: 0
+      fragSpread: 28
+      fragVelocityMin: 0.7
+      fragVelocityMax: 1.1
+      fragBullet: {
+        type: BasicBulletType
+        damage: 7
+        speed: 2.6
+        lifetime: 13
+        width: 5
+        height: 7
+        frontColor: "ffe9b0ff"
+        backColor: "ff9c5aff"
+        trailLength: 5
+        trailWidth: 1
+        trailColor: "ff9c5aff"
+        despawnEffect: none
+        hitEffect: hitBulletSmall
+      }
+
+      hitEffect: {
+        type: MultiEffect
+        effects: [
+          { type: WaveEffect, lifetime: 15, sizeFrom: 0, sizeTo: 28, strokeFrom: 3, strokeTo: 0, colorFrom: "fff2cbff", colorTo: "ffb648ff" }
+          {
+            type: ParticleEffect
+            particles: 9
+            lifetime: 22
+            line: true
+            lenFrom: 7
+            lenTo: 0
+            strokeFrom: 1.9
+            strokeTo: 0
+            length: 24
+            baseLength: 3
+            cone: 360
+            colorFrom: "ffd37fff"
+            colorTo: "ff7b4400"
+          }
+        ]
+      }
+      despawnEffect: {
+        type: WaveEffect
+        lifetime: 10
+        sizeFrom: 0
+        sizeTo: 14
+        strokeFrom: 2
+        strokeTo: 0
+        colorFrom: "ffb648ff"
+        colorTo: "ff7b4400"
+      }
+    }
+  }
+
+  # ───── 2. ПЛЕЧЕВЫЕ ПОДЫ: самонаводящиеся микроракеты ─────
+  {
+    name: "fulgur-pod"        # sprites/units/fulgur-pod.png
+    x: 5.5
+    y: -3.5
+    shootY: 2.5
+    mirror: true              # зеркалится на второе плечо
+    alternate: true           # плечи стреляют по очереди
+    rotate: false
+    reload: 120
+    recoil: 1.6
+    inaccuracy: 9
+    shootSound: missileSmall
+    shootEffect: {
+      type: ParticleEffect
+      particles: 6
+      lifetime: 18
+      line: true
+      lenFrom: 5
+      lenTo: 0
+      strokeFrom: 1.4
+      strokeTo: 0
+      length: 14
+      cone: 30
+      colorFrom: "ffd37fff"
+      colorTo: "ff7b4400"
+    }
+    bullet: {
+      type: MissileBulletType
+      damage: 12
+      speed: 2.5
+      lifetime: 58
+      width: 6.5
+      height: 9
+      splashDamage: 14
+      splashDamageRadius: 24
+      homingPower: 0.09
+      homingRange: 70
+      weaveScale: 6
+      weaveMag: 1.6
+      frontColor: "ffe9b0ff"
+      backColor: "ff9c5aff"
+      trailLength: 9
+      trailWidth: 1.4
+      trailColor: "ff9c5aff"
+      trailEffect: {
+        type: ParticleEffect
+        particles: 1
+        lifetime: 20
+        sizeFrom: 2.2
+        sizeTo: 0
+        length: 0
+        colorFrom: "ffb648ff"
+        colorTo: "55555500"
+      }
+      trailInterval: 3
+      hitEffect: {
+        type: MultiEffect
+        effects: [
+          { type: WaveEffect, lifetime: 18, sizeFrom: 0, sizeTo: 32, strokeFrom: 3.4, strokeTo: 0, colorFrom: "ffe9b0ff", colorTo: "ff7b44ff" }
+          { type: ParticleEffect, particles: 7, lifetime: 26, sizeFrom: 3, sizeTo: 0, length: 20, cone: 360, colorFrom: "ffb648ff", colorTo: "44444400" }
+        ]
+      }
+      #despawnEffect: hitExplosion
+    }
+  }
+]

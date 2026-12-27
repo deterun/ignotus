@@ -1,0 +1,63 @@
+type: mech
+health: 500
+hitSize: 0.5
+speed: 0.62          
+rotateSpeed: 4.2
+accel: 0.09
+drag: 0.12
+range: 8
+targetAir: true
+targetGround: true
+faceTarget: true
+canDrown: true
+itemCapacity: 45
+
+ammoType: { type: ItemAmmoType, item: debris, ammoMultiplier: 3 }
+
+mechStride: 4.4
+mechSideSway: 0.58
+mechFrontSway: 0.12
+mechStepParticles: true
+mechStepShake: 0.22
+mechLegColor: "5f6678"
+weapons: [
+  {
+    name: my-melee-fist
+    x: 6
+    y: 0
+    shootY: 6
+    reload: 25         # Скорость удара
+    range: 10          # Юнит будет подходить на 1.2 блока (чуть больше, чтобы точно достать)
+    rotate: true
+    shootCone: 90      # Очень широкий конус, чтобы юнит не мазал в ближнем бою
+    
+    bullet: {
+      type: BasicBulletType
+      damage: 50
+      speed: 4         # 👈 Скорость 4
+      lifetime: 2      # 👈 Время жизни 2 (4 * 2 = 8 единиц = ровно 1 блок)
+      width: 12        # Делаем пулю широкой (1.5 блока)
+      height: 12       # чтобы она задевала хитбокс врага в упор
+      
+      # Отбрасывание
+      knockback: 2
+      
+      # Невидимая пуля
+      frontColor: "00000000"
+      backColor: "00000000"
+      
+      # Эффект взмаха
+      shootEffect: {
+        type: WaveEffect
+        lifetime: 5
+        sizeFrom: 0
+        sizeTo: 12
+        strokeFrom: 4
+        strokeTo: 0
+        colorFrom: "ffcc00"
+        colorTo: "ff000000"
+      }
+      
+    }
+  }
+]

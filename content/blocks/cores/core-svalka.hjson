@@ -1,0 +1,27 @@
+type: CoreBlock
+size: 3
+squareSprite: false
+health: 1500
+armor: 5
+itemCapacity: 5000
+unitCapModifier: 10
+unitType: tellod-V2
+requirements: [
+debris/1000
+stannum/750
+babbit/350
+]
+category: effect
+hasItems: true
+hasColor: true
+isFirstTier: true
+alwaysUnlocked: true
+research: {
+  planet: ignotus-planet
+  name: ignotus-planet
+  root: true
+  requiresUnlock: false
+}
+localizedName: "Ядро «свалка»"
+description: "первая итерация... итерация... я забыл чего"
+name: core-svalka

@@ -1,0 +1,5 @@
+type: StaticWall
+name: kam-wall
+localizedName: "кам-стена"
+size: 1
+autotile: false 

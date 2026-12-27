@@ -1,0 +1,20 @@
+type: BeamNode
+size: 1
+health: 40
+requirements: [
+debris/20
+stannum/10
+]
+category: power
+research: wires
+researchCostMultiplier: 0.3
+localizedName: "навесные провода"
+description: "МУХАХХА, МУЧАЙСЯ ДУРАЦКИМИ МЕХАНИКАМИ ПЕРЕДАЧИ ЭНЕРГИИ, эмм, теперь у тебя есть навесные провода..."
+name: wires-bridge
+range: 2
+buildCostMultiplier: 0.1
+consumes: {
+    power:{
+        capacity: 10
+    }
+}

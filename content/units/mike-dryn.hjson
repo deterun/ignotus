@@ -1,0 +1,120 @@
+# ═══════════════════════════════════════════════════════════════════
+#  ИЗОТОП · ядерный дрон-камикадзе
+#  путь: content/units/isotope.hjson   ->  id: <мод>-isotope
+#  спрайты: sprites/units/isotope.png, isotope-cell.png, isotope-warhead.png
+# ═══════════════════════════════════════════════════════════════════
+
+type: flying
+name: "Майк-друг"
+description: "Тяжёлый ядерный дрон. Летит только к ядру противника и детонирует, накрывая 15 тайлов."
+details: "Медленный и бронированный. Сбитый, всё равно взрывается: не подпускайте его к базе."
+
+# ───────────────────────────── КОРПУС ─────────────────────────────
+health: 3200
+armor: 10
+hitSize: 34
+speed: 0.42                 # очень медленный (у Zenith 1.7)
+accel: 0.025
+drag: 0.015
+rotateSpeed: 1.1
+flying: true
+lowAltitude: false          # рисуется над пулями — огромный и заметный
+itemCapacity: 0
+createWreck: false          # обломков нет, он сам себя испаряет
+deathExplosionEffect: none  # взрыв делает боеголовка
+
+# ─────────────────────── НАВЕДЕНИЕ НА ЯДРО ────────────────────────
+targetAir: false
+targetGround: true
+targetFlags: [ core ]       # главная цель — ядро, без запасных флагов
+singleTarget: true          # оружие не ищет свои цели, только ядро
+circleTarget: false         # не кружит, летит по прямой
+faceTarget: true
+
+# ─────────────────────────── ДВИГАТЕЛИ ────────────────────────────
+engineColor: "4ade80"
+engineColorInner: "f0fff4"
+engines: [
+  { x: 3.5, y: -18, radius: 3.6, rotation: -90 }
+  { x: -3.5, y: -18, radius: 3.6, rotation: -90 }
+]
+
+# ───────────────────── РАДИАЦИОННЫЙ ШЛЕЙФ ─────────────────────────
+abilities: [
+  {
+    type: MoveEffectAbility
+    interval: 4
+    minVelocity: 0.05
+    y: -16
+    rotateEffect: true
+    parentizeEffects: false
+    effect: {
+      type: ParticleEffect
+      particles: 2
+      lifetime: 70
+      sizeFrom: 3.2
+      sizeTo: 0
+      length: 10
+      cone: 25
+      colorFrom: "86efacaa"
+      colorTo: "14532d00"
+    }
+  }
+]
+
+# ═══════════════════════════ БОЕГОЛОВКА ════════════════════════════
+weapons: [
+  {
+    name: isotope-warhead     # прозрачный спрайт в наборе
+    x: 0
+    y: 0
+    shootY: 0
+    mirror: false
+    rotate: false
+    reload: 30
+    shootCone: 180            # стреляет в любую сторону
+    inaccuracy: 0
+    ejectEffect: none
+    shootSound: none
+    shootOnDeath: true        # сбили — всё равно взорвётся
+    bullet: {
+      type: ExplosionBulletType
+      splashDamage: 1500
+      splashDamageRadius: 120   # 15 тайлов × 8 мир. ед.
+      rangeOverride: 26         # срабатывает почти вплотную к ядру
+      killShooter: true
+      instantDisappear: true
+      collidesAir: true         # задевает и воздух
+      collidesGround: true
+      buildingDamageMultiplier: 1
+      hitShake: 16
+      despawnShake: 16
+      hitSound: explosionbig    # если нет в версии: explosion
+      shootEffect: none
+      smokeEffect: none
+      despawnEffect: none
+      hitEffect: {
+        type: MultiEffect
+        effects: [
+          # вспышка
+          { type: WaveEffect, lifetime: 18, clip: 400, sizeFrom: 0, sizeTo: 70, strokeFrom: 40, strokeTo: 0, colorFrom: "f0fff4ff", colorTo: "86efac00" }
+          # главная ударная волна на 15 тайлов
+          { type: WaveEffect, lifetime: 46, clip: 400, sizeFrom: 0, sizeTo: 120, strokeFrom: 9, strokeTo: 0, colorFrom: "bbf7d0ff", colorTo: "22c55e00" }
+          # вторая, медленная
+          { type: WaveEffect, lifetime: 72, clip: 400, sizeFrom: 10, sizeTo: 112, strokeFrom: 4, strokeTo: 0, colorFrom: "4ade80cc", colorTo: "14532d00" }
+          # огненный шар
+          { type: ParticleEffect, particles: 24, lifetime: 70, clip: 400, sizeFrom: 14, sizeTo: 0, length: 46, baseLength: 4, cone: 360, colorFrom: "d9f99dff", colorTo: "16a34a00" }
+          # искры до края радиуса
+          { type: ParticleEffect, particles: 40, lifetime: 54, clip: 400, line: true, lenFrom: 16, lenTo: 0, strokeFrom: 2.8, strokeTo: 0, length: 120, baseLength: 10, cone: 360, colorFrom: "f0fff4ff", colorTo: "4ade8000" }
+          # радиоактивный дым
+          { type: ParticleEffect, particles: 30, lifetime: 170, clip: 400, sizeFrom: 9, sizeTo: 0, length: 90, cone: 360, interp: pow5Out, colorFrom: "3f6212aa", colorTo: "1a2e0500" }
+        ]
+      }
+    }
+  }
+]
+
+research: {
+  parent: horizon
+  requiresUnlock: false
+}

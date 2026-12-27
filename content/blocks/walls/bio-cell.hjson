@@ -1,0 +1,20 @@
+localizedName: "плоть"
+name: bio-cell
+category: defense
+research: debris-wall
+researchCostMultiplier: 0.2
+requirements: [
+debris/6
+]
+update: true
+size: 1
+armor: 5
+type: ShockMine
+health: 100
+cooldown: 60
+tileDamage: 50
+damage: 10
+tendrils: 4
+length: 8
+lightningColor: "b8d86a"
+targetable: true

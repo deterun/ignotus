@@ -1,0 +1,14 @@
+size: 1
+category: defense
+localizedName: "плоть"
+name: bio-dead
+armor: 5
+type: ShockMine
+health: 100
+cooldown: 60
+tileDamage: 30
+damage: 10
+tendrils: 4
+length: 8
+lightningColor: "b8d86a"
+targetable: true

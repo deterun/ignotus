@@ -1,0 +1,15 @@
+size: 1
+localizedName: "БЛЖ"
+name: kam-prax-floor
+liquidDrop: kam
+cacheLayer: tar
+floating: true
+variants: 1
+overlayAlpha: 0.65
+type: Floor
+speedMultiplier: 0.43
+isLiquid: true
+liquidMultiplier: 0.334
+albedo: 1.1
+shallow: true
+supportsOverlay: true

@@ -1,0 +1,14 @@
+type: Conveyor
+size: 1
+health: 45
+speed: 0.1
+junctionReplacement: pain-junction
+category: distribution
+requirements: [
+    {item: debris, amount: 1}
+]
+research: core-svalka
+localizedName: "северный поток"
+description: "используется для перемещения хрени и всего такого"
+name: pain-conveyor
+researchCostMultiplier: 0.5

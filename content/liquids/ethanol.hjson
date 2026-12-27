@@ -1,0 +1,13 @@
+type: liquid
+research: kam
+localizedName: "спирт"
+description: "БУХААААТЬ!!!!!"
+name: ethanol
+temperature: 0.5
+heatCapacity: 0.2
+viscosity: 0.1
+color: aabfd6c9
+barColor: aabfd6c9
+lightColor: aabfd6c9
+flammability: 1
+explosiveness: 0.3

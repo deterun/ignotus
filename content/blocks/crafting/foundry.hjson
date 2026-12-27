@@ -1,0 +1,26 @@
+type: GenericCrafter
+size: 2
+health: 230
+category: crafting
+requirements: [
+    {item: debris, amount: 65}
+    {item: stannum, amount: 40}
+]
+research: core-svalka
+localizedName: "Плавильня"
+description: "из олова и праха делает баббитик"
+name: foundry
+researchCostMultiplier: 0.3
+craftTime: 30
+warmupSpeed: 0.01
+itemCapacity: 30
+consumes: {
+    power: 2
+    items: {
+        items: [
+            stannum/2
+            prax/3
+        ]
+    }
+}
+outputItem: babbit/2

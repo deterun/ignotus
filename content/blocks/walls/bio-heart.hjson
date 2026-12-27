@@ -1,0 +1,14 @@
+type: Wall
+size: 4
+health: 5000
+name: bio-heart
+armor: 25
+category: defense
+research: debris-wall
+researchCostMultiplier: 0.2
+localizedName: "сердце"
+description: "ДА, ЭТО ТВОЙ ШАНС СТАТЬ [[БОЛЬШАЯ СТЕНА]]"
+requirements: [
+debris/6
+]
+update: true

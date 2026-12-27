@@ -1,0 +1,8 @@
+type: OreBlock
+size: 1
+localizedName: "Прах"
+name: ore-prax
+itemDrop: prax
+hardness: 0
+useColor: true
+variants: 4

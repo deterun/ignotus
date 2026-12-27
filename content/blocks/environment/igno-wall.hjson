@@ -1,0 +1,4 @@
+type: StaticWall
+size: 1
+name: igno-wall
+variants: 2

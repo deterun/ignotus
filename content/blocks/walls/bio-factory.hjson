@@ -1,0 +1,13 @@
+type: UnitFactory
+size: 3
+health: 800
+buildVisibility: hidden
+category: units
+requirements: [ debris/1 ]
+plans: [
+    {
+        unit: xyu
+        time: 400
+        requirements: []
+    }
+]

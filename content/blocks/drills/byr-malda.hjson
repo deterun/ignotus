@@ -1,0 +1,27 @@
+type: drill
+size: 2
+health: 300
+
+localizedName: "бур-малда"
+description: "КРУТИТЬСЯ,КРУТИТЬСЯ МИР КАК ЮЛА...добычей руды займусь уж я..."
+name: byr-malda
+hasPower: false
+category: production
+requirements: [
+    {item: debris, amount: 14}
+]
+drillEffect: none
+tier: 1
+drillTime: 300
+itemCapacity: 10
+liquidBoostIntensity: 1.8
+consumes: {
+    liquid: {
+        liquid: "water"     // <-- жидкость-ускоритель
+        amount: 0.1         // <-- расход жидкости в секунду
+        optional: true
+        booster: true      
+    }
+}
+research: core-svalka
+researchCostMultiplier: 0.3

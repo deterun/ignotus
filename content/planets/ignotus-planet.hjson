@@ -1,0 +1,116 @@
+type: planet
+name: ignotus-planet
+localizedName: "Игнотус"
+generator: "none"
+parent: sun
+radius: 5
+sectorSize: 2.22
+startSector: 2
+sectorSeed: 529
+defaultCore: "core-svalka"
+allowLaunchToNumbered: false
+allowSectorInvasion: false
+clearSectorOnLose: true
+
+
+# АТМОСФЕРА
+hasAtmosphere: true             # обязательно включить
+atmosphereColor: "ff8844"       # цвет атмосферы (оранжевый)
+atmosphereRadIn: -0.01          # отрицательное значение для эффекта свечения прямо у поверхности
+atmosphereRadOut: 0.8           # чем больше, тем шире атмосфера
+# МЕШИ (РЕЛЬЕФ) - без изменений
+mesh: [
+  {
+    type: "NoiseMesh"
+    seed: 42
+    divisions: 5
+    radius: 3.75
+    color1: "2a0000"
+    color2: "8b0000"
+    octaves: 5
+    persistence: 0.9
+    scale: 0.42
+    mag: 3.1
+    coct: 4
+    cper: 0.4
+    cscl: 1.2
+    cthresh: 0.4
+    bloom: true
+  },
+  {
+    type: "NoiseMesh"
+    seed: 125
+    divisions: 5
+    radius: 4.6
+    color1: "4a0000"
+    color2: "660000"
+    octaves: 3
+    persistence: 0.9
+    scale: 0.0001
+    mag: 1
+    coct: 1
+    cper: 1
+    cscl: 1
+    cthresh: 8
+    bloom: true
+  }
+]
+
+# ОБЛАКА - возвращаем маленькие радиусы!
+cloudMesh: [
+  {
+    type: "HexSkyMesh"
+    speed: 0.6
+    divisions: 6
+    radius: 0.02             # ← как в твоем рабочем варианте
+    color: "cc4400aa"
+    octaves: 4
+    persistence: 0.5
+    scl: 2
+    thresh: 0.40
+    bloom: true
+  },
+  {
+    type: "HexSkyMesh"
+    speed: 1.2
+    divisions: 6
+    radius: 0.04             # ← как в твоем рабочем варианте
+    color: "ff6622bb"
+    octaves: 4
+    persistence: 0.4
+    scl: 2
+    thresh: 0.45
+    bloom: true
+  },
+  {
+    type: "HexSkyMesh"
+    speed: 0.8
+    divisions: 6
+    radius: 0.06             # ← как в твоем рабочем варианте
+    color: "ff8833cc"
+    octaves: 4
+    persistence: 0.6
+    scl: 2
+    thresh: 0.50
+    bloom: true
+  },
+  {
+    type: "HexSkyMesh"
+    speed: 0.3
+    divisions: 6
+    radius: 0.08             # ← как в твоем рабочем варианте
+    color: "ff4422aa"
+    octaves: 4
+    persistence: 0.5
+    scl: 2
+    thresh: 0.55
+    bloom: true
+  }
+]
+
+# СЕКТОРА И ОБВОДКА
+accessible: true
+alwaysUnlocked: true
+drawOrbit: true
+updateLighting: true
+bloom: true                    # ← оставляем включенным

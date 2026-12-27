@@ -1,0 +1,11 @@
+
+name: redcozem
+localizedName: "Редкоземельный элемент"
+description: "какие-то ноунеймы что управляют миром высоких технологий"
+color: "bebc14"
+flammability: 0.0
+explosiveness: 0.0
+radioactivity: 0.1
+charge: 0.2
+hardness: 0.5
+research: stannum

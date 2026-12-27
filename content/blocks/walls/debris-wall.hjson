@@ -1,0 +1,13 @@
+type: Wall
+size: 1
+health: 500
+requirements: [
+debris/6
+]
+category: defense
+research: core-svalka
+researchCostMultiplier: 0.2
+localizedName: "Стена из обломков"
+description: "мы изменили состав, но стены из металлолома все так же чисты."
+name: debris-wall
+armor: 1

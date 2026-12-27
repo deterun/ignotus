@@ -1,0 +1,13 @@
+type: Junction
+size: 1
+health: 45
+speed: 0.1
+category: distribution
+requirements: [
+    {item: debris, amount: 3}
+]
+research: pain-router
+localizedName: "перекрест"
+description: "крест на дороги,типа перекрест, перекресток"
+name: pain-junction
+researchCostMultiplier: 0.5

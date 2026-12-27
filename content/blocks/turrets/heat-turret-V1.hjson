@@ -1,0 +1,245 @@
+# ═══════════════════════════════════════════════════════════════════
+#  PYRE  ·  сверхтяжёлая 4×4 жидкостная горелка
+#  путь: content/blocks/pyre.hjson
+#  id контента = имя файла  ->  "pyre-mod-pyre"
+#  требует Mindustry 146+  (ContinuousLiquidTurret + ContinuousFlameBulletType)
+# ═══════════════════════════════════════════════════════════════════
+
+type: ContinuousLiquidTurret
+name: Pyre
+description: "Сверхтяжёлая 4×4 горелка. Сжигает нефть или шлак в непрерывную струю пламени, пробивающую броню и поджигающую всё на линии огня."
+details: "Промышленный факел. Нефть — длинный напалм с поджогом земли. Шлак — короткий белый перегрев с плавлением брони и построек."
+
+# ──────────────────────────── КОРПУС 4×4 ───────────────────────────
+size: 4                      # 4 тайла × 4 тайла
+health: 3200                 # Spectre ~3600, Meltdown ~3000
+armor: 8
+range: 168                   # 21 тайл  (8 px = 1 тайл)
+fogRadius: 22
+rotateSpeed: 2.6             # тяжёлая башня, крутится медленно
+shootCone: 22
+inaccuracy: 1.2
+shootY: 14                   # дуло вынесено вперёд от центра
+recoil: 1.4
+recoilTime: 18
+shake: 1.6
+shootWarmupSpeed: 0.07       # створки сопла разъезжаются перед факелом
+minWarmup: 0.35              # не стреляет, пока не разогрелась
+linearWarmup: true
+warmupMaintainTime: 28
+targetAir: true
+targetGround: true
+predictTarget: false         # струя мгновенная, упреждение не нужно
+canOverdrive: true
+outlineColor: "2b2d33"
+heatColor: "ff5a1fff"
+
+# ────────────────────────── ПИТАНИЕ ────────────────────────────────
+hasLiquids: true
+hasPower: true
+liquidCapacity: 90
+liquidConsumed: 0.3          # 0.3 × 60 = 18 жидкости/сек
+scaleDamageEfficiency: true  # мало жидкости → слабее факел
+consumes: {
+  power: 6                   # искра розжига, 360 ед/сек
+}
+
+# звук факела крутится в петле, одиночного выстрела нет
+shootSound: none
+loopSound: torch
+loopSoundVolume: 1.15
+shootEffect: none
+smokeEffect: none
+
+category: turret
+research: tsunami
+#flags: [ turret ]
+requirements: [
+  copper/500
+  metaglass/220
+  graphite/180
+  titanium/200
+  plastanium/120
+  surge-alloy/80
+]
+
+# ─────────────── АНИМАЦИЯ КОРПУСА (работает и без спрайтов частей) ─
+drawer: {
+  type: DrawTurret
+  parts: [
+    {
+      # боковые створки сопла разъезжаются при разогреве
+      type: RegionPart
+      suffix: "-nozzle"
+      mirror: true
+      under: true
+      progress: warmup
+      heatProgress: warmup
+      moveX: 1.6
+      moveY: 0.5
+      moveRot: -18
+      heatColor: "ff5a1fff"
+    }
+    {
+      # задние вентиляционные лопасти
+      type: RegionPart
+      suffix: "-vent"
+      mirror: true
+      under: true
+      progress: warmup
+      x: 6
+      y: -5
+      moveRot: 26
+      heatColor: "ff3b0eff"
+    }
+    {
+      # кольцо раскалённого воздуха у дула
+      type: ShapePart
+      progress: warmup
+      color: "ff6a1f00"
+      colorTo: "ffb648cc"
+      hollow: true
+      circle: true
+      y: 14
+      radius: 1.5
+      radiusTo: 8
+      stroke: 0
+      strokeTo: 2.4
+      layer: 110
+    }
+    {
+      # крестовая вспышка-блик из сопла
+      type: FlarePart
+      progress: warmup
+      color: "ffe9b0ff"
+      y: 14
+      radius: 0
+      radiusTo: 22
+      stroke: 3
+      rotation: 45
+      followRotation: true
+      layer: 110
+    }
+    {
+      # вращающиеся треугольники жара вокруг ствола
+      type: HaloPart
+      progress: warmup
+      color: "ff7b44ff"
+      y: 6
+      haloRadius: 11
+      haloRotateSpeed: 1.3
+      shapes: 4
+      tri: true
+      radius: 1.3
+      triLength: 0
+      triLengthTo: 5
+      layer: 110
+    }
+  ]
+}
+
+# ═══════════════════════ БОЕПРИПАСЫ ════════════════════════════════
+# ObjectMap<Liquid, BulletType>. Принимаются ТОЛЬКО ключи из этого объекта.
+# Воду/крио не добавляем — это горелка, не Wave.
+ammoTypes: {
+
+  # ──── нефть: длинный напалм ────
+  oil: {
+    type: ContinuousFlameBulletType
+    damage: 72                  # DPS = damage × (60 / damageInterval) = 864
+    damageInterval: 5
+    length: 168                 # совпадает с range турели
+    width: 6.5
+    knockback: 1.4
+    pierce: true
+    pierceBuilding: true
+    pierceCap: 4
+    pierceArmor: true           # игнорирует броню, как Sublimate
+    buildingDamageMultiplier: 0.45
+    status: burning
+    statusDuration: 480         # 8 секунд
+    makeFire: true              # поджигает тайлы
+    incendChance: 0.55
+    incendAmount: 2
+    incendSpread: 6
+    hitColor: "ffb648"
+    lightColor: "ff9c32"
+    lightStroke: 48
+    shake: 0.9
+    collidesAir: true
+    collidesGround: true
+
+    drawFlare: true
+    flareColor: "ffd37f"
+    flareWidth: 5
+    flareLength: 52
+    flareInnerScl: 0.5
+    oscScl: 0.9
+    oscMag: 0.14
+    divisions: 12
+
+    # снаружи → внутрь: дым-красное, оранжевое, золото, белое ядро
+    colors: [ "6b2a0899", "ff6a1fff", "ffb648ff", "fff4d0ff" ]
+
+    shootEffect: none
+    smokeEffect: none
+    hitEffect: {
+      type: MultiEffect
+      effects: [
+        { type: WaveEffect, lifetime: 14, sizeFrom: 0, sizeTo: 18, strokeFrom: 2.4, strokeTo: 0, colorFrom: "ffb648ff", colorTo: "ff6a1f00" }
+        { type: ParticleEffect, particles: 6, lifetime: 22, line: true, lenFrom: 8, lenTo: 0, strokeFrom: 1.6, strokeTo: 0, length: 16, cone: 70, colorFrom: "ffd37fff", colorTo: "ff3b1f00" }
+      ]
+    }
+    despawnEffect: none
+  }
+
+  # ──── шлак: короткий белый перегрев ────
+  slag: {
+    type: ContinuousFlameBulletType
+    damage: 115                 # DPS = 1380
+    damageInterval: 5
+    length: 144                 # 18 тайлов
+    rangeChange: -24            # турель целится чуть ближе на этом ammo
+    width: 5.2
+    knockback: 2.2
+    pierce: true
+    pierceBuilding: true
+    pierceCap: 5
+    pierceArmor: true
+    buildingDamageMultiplier: 0.7
+    status: melting
+    statusDuration: 360
+    makeFire: true
+    incendChance: 0.28
+    incendAmount: 1
+    incendSpread: 4
+    hitColor: "ff5a1f"
+    lightColor: "ff7a3c"
+    lightStroke: 56
+    shake: 1.3
+    collidesAir: true
+    collidesGround: true
+
+    drawFlare: true
+    flareColor: "ffe7c0"
+    flareWidth: 6
+    flareLength: 44
+    flareInnerScl: 0.6
+    oscScl: 0.7
+    oscMag: 0.1
+    divisions: 12
+
+    colors: [ "7a120699", "ff3b1fff", "ff7a3cff", "ffe7c0ff" ]
+
+    shootEffect: none
+    smokeEffect: none
+    hitEffect: {
+      type: MultiEffect
+      effects: [
+        { type: WaveEffect, lifetime: 16, sizeFrom: 0, sizeTo: 22, strokeFrom: 2.8, strokeTo: 0, colorFrom: "ffe7c0ff", colorTo: "ff3b1f00" }
+        { type: ParticleEffect, particles: 8, lifetime: 20, line: true, lenFrom: 10, lenTo: 0, strokeFrom: 1.8, strokeTo: 0, length: 18, cone: 80, colorFrom: "ff7a3cff", colorTo: "7a120600" }
+      ]
+    }
+    despawnEffect: none
+  }
+}

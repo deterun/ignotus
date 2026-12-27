@@ -1,0 +1,18 @@
+type: ThermalGenerator
+size: 3
+health: 500
+requirements: [
+debris/140
+stannum/120
+]
+category: power
+research: core-svalka
+researchCostMultiplier: 0.2
+localizedName: "термальный дегенератор"
+description: "преобразует тепло деда в энергию"
+details: "здесь будет тепло."
+name: grelka-generator
+powerProduction: 0.5
+attribute: heat
+displayEfficiency: false
+placeableliquid: true

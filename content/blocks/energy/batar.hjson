@@ -1,0 +1,19 @@
+type: Battery
+size: 2
+health: 120
+requirements: [
+debris/15
+stannum/20
+redcozem/1
+]
+category: power
+research: wires
+researchCostMultiplier: 0.2
+localizedName: "Батарея"
+description: "эххх... ты рад?"
+name: batar
+consumes: {
+    power:{
+        capacity: 2000
+    }
+}

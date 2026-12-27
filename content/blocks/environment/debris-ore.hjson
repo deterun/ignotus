@@ -1,0 +1,7 @@
+type: OreBlock
+size: 1
+localizedName: "Обломки"
+name: ore-debris
+itemDrop: debris
+useColor: true
+variants: 2

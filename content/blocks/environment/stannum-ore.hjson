@@ -1,0 +1,7 @@
+type: OreBlock
+size: 1
+localizedName: "Олово"
+name: ore-stannum
+itemDrop: stannum
+useColor: true
+variants: 3

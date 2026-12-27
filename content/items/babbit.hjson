@@ -1,0 +1,11 @@
+
+name: babbit
+localizedName: "Баббит"
+description: "ЛУЧШИЙ СПЛАВ В МИРЕ!"
+color: "705f4f"
+flammability: 0.0
+explosiveness: 0.0
+radioactivity: 0.0
+charge: 0.0
+hardness: 0.5
+research: stannum

@@ -1,0 +1,56 @@
+type: flying
+health: 250
+drag: 0.065
+itemCapacity: 20
+speed: 4
+range: 90
+accel: 0.6
+targetGround: true
+targetAir: true
+rotateSpeed: 6.125
+flying: true
+research: {
+    parent: core-svalka
+    requiresUnlock: false
+}
+targetFlags: ["turret", "generator"]
+hitSize: 10
+
+deathExplosionEffect: {
+    type: WaveEffect
+    sizeFrom: 0
+    sizeTo: 35
+    colorFrom: ffaa00
+    colorTo: ff000000
+}
+
+
+localizedName: FPV-друн
+description: Дешёвый дрон-камикадзе. Летит на цель и взрывается.
+faceTarget: false
+circleTarget: true
+circleTargetRadius: 30
+weapons: [
+    {
+        reload: 10
+        shootCone: 180
+        ignoreRotation: true
+        mirror: false
+        shootOnDeath: true
+        x: 0
+        y: 0
+        bullet: {
+            type: BulletType
+            speed: 0
+            instantDisappear: true
+            collides: false
+            collidesTiles: false
+            collidesAir: true
+            rangeOverride: 30
+            splashDamageRadius: 48
+            splashDamage: 50
+            buildingDamageMultiplier: 2
+            killShooter: true
+        }
+    }
+]

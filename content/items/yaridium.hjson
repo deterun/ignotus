@@ -1,0 +1,11 @@
+
+name: yaridium
+localizedName: "Яридий"
+description: "Ядро... это ведь... не живое, да? Это ведь... не... оживший металл, да?.."
+color: "91908f"
+flammability: 0.0
+explosiveness: 0.0
+radioactivity: 0.01
+charge: 1.0
+hardness: 0.55
+research: babbit

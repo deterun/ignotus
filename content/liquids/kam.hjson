@@ -1,0 +1,11 @@
+type: liquid
+research: core-svalka
+localizedName: "БЛЖ"
+description: "это... не то о чем я думаю?"
+name: kam
+temperature: 0.3
+heatCapacity: 0.4
+viscosity: 0.8
+color: e9e4e4
+barColor: e9e4e4
+lightColor: e9e4e4

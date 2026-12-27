@@ -1,0 +1,19 @@
+captureWave: 20
+addStartingItems: false
+startWaveTimeMultiplier: 6
+showSectorLandInfo: true
+planet: ignotus-planet
+name: sector-2
+localizedName: "Берег камового окена"
+sector: 3
+difficulty: 2
+alwaysUnlocked: false
+research: {
+	parent: "sector-1-V3"
+	content: "sector"
+	requiresUnlock: false
+	objectives: [
+		{
+    		type: SectorComplete
+        	preset: "sector-1-V3"
+      	}]}

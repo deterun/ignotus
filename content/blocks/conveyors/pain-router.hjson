@@ -1,0 +1,12 @@
+type: router
+size: 1
+health: 45
+requirements: [
+    {item: debris, amount: 3}
+]
+research: pain-conveyor
+localizedName: "маршрут-ка-изатор"
+description: "используется для распределения чего либо"
+name: pain-router
+speed: 0.1
+researchCostMultiplier: 0.5

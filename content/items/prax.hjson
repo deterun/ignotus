@@ -1,0 +1,11 @@
+type: item
+name: prax
+localizedName: "Прах"
+description: "остаток."
+color: "91908f"
+flammability: 0.1
+explosiveness: 0.0
+radioactivity: 0.1
+charge: 0.2
+hardness: 0.0
+research: core-svalka

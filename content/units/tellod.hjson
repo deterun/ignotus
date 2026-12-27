@@ -1,0 +1,162 @@
+	type: flying
+	outlineColor: 21202a
+	flying: true
+	health: 250
+	buildSpeed: 2
+	drag: 0.065
+    itemCapacity: 50
+	mineTier: 1
+    mineSpeed: 6.5
+    buildRange: 200
+	speed: 4
+	range: 90
+	accel: 0.6
+	targetGround: true
+	targetAir: true
+	rotateSpeed: 6.125
+	engineColor: bf92f9
+	trailColor: bf92f9
+	trailLength: 8
+	healColor: bf92f988
+	shieldColor: bf92f988
+	deathExplosionEffect: {
+  type: MultiEffect
+  effects: [
+    {
+      type: RadialEffect
+      rotationSpacing: 90
+      rotationOffset: 0
+      lengthOffset: 2
+      amount: 2
+      effect: {
+        type: ParticleEffect
+        particles: 1
+        length: 120
+        lifetime: 290
+        sizeFrom: 1.7
+        sizeTo: 5.5
+        cone: 2
+        baseRotation: 73
+        useRotation: false
+        interp: pow5Out
+        colorFrom: bf92f984
+        colorTo: b0b0b000
+        layer: 100.3
+      }
+    }
+    {
+      type: ParticleEffect
+      lifetime: 55
+      baseLength: 2
+      length: 25
+      particles: 3
+      sizeFrom: 5
+      sizeTo: 0
+      interp: pow5Out
+      sizeInterp: pow5In
+      colorFrom: bf92f984
+      colorTo: b0b0b000
+    }
+	    {
+          type: ParticleEffect
+          followParent: false
+          length: 0
+          lifetime: 35
+          particles: 1
+          cone: 0
+          region: azimut-shockwave
+          sizeFrom: 11
+          sizeTo: 13
+		  colorFrom: bf92f9
+          colorTo: b0b0b000
+          baseRotation: 180
+          interp: pow3Out
+        }
+  ]
+}
+    weapons: [
+    {
+        controllable: true
+        layerOffset: -0.001
+        shootCone: 360
+        rotate: true
+        mirror: false
+        shake: 0
+        x: 0
+        y: 0
+        targetBuildings:true
+        inaccuracy:60
+        reload: 50
+        shoot: {
+            firstShotDelay: 12
+            shotDelay: 2
+            shots: 5
+            }
+        ejectEffect: none
+        shootSound: shootAlpha
+        bullet: {
+            type: BasicBulletType
+            collidesAir: true
+            buildingDamageMultiplier: 0.01
+            backColor: 665c9f
+            smokeEffect: none
+            frontColor: bf92f9
+            healColor: bf92f988
+            pierceArmor:true
+            width:9
+            length:9
+            trailWidth:1.7
+            trailLength:6
+            trailColor:bf92f9
+            lifetime: 32
+            damage: 6
+            speed: 4
+            drag:0.02
+            healAmount:26
+            lifesteal:0.2
+            homingRange:50
+            homingPower:0.1
+            homingDelay:4
+            collidesTeam:true
+            despawnEffect: none
+            shootEffect: {
+                sizeInterp: pow3Out
+                interp: pow3Out
+                particles: 4
+                lifetime: 20
+                cone: 7
+
+                sizeTo: 0.25
+                sizeFrom: 1
+                length: 24
+
+                colorFrom: bf92f9
+                colorTo: bf92f900
+
+                }
+
+            hitEffect: {
+                type: ExplosionEffect
+                lifetime: 15
+
+                waveColor: bf92f9
+                waveStroke: 1.5
+                waveRad: 3
+
+                smokeColor: bf92f9
+                smokes: 0
+
+                sparkColor: bf92f9
+                sparkStroke: 1.25
+                sparkRad: 4.5
+                sparkLen: 1.5
+                sparks: 2
+                }
+            }
+        }
+    ]
+		research: {
+	parent: core-svalka
+	planet: ignotus-planet
+	requiresUnlock: false
+}

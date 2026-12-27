@@ -1,0 +1,6 @@
+type: Floor
+size: 1
+localizedName: "Прах"
+name: floor-prax
+itemDrop: prax
+useColor: true

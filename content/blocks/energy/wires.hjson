@@ -1,0 +1,18 @@
+type: Battery
+size: 1
+health: 20
+requirements: [
+debris/2
+stannum/1
+]
+category: power
+research: core-svalka
+researchCostMultiplier: 0.2
+localizedName: "Провод"
+description: "МУХАХХА, МУЧАЙСЯ ДУРАЦКИМИ МЕХАНИКАМИ ПЕРЕДАЧИ ЭНЕРГИИ"
+name: wires
+consumes: {
+    power:{
+        capacity: 5
+    }
+}

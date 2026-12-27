@@ -1,0 +1,29 @@
+type: HeatProducer
+heatOutput: 2
+size: 2
+health: 150
+requirements: [
+    {item: debris, amount: 50},
+    {item: stannum, amount: 30}
+]
+#research: 
+localizedName: "жаркожоп"
+description: "сжигает серу ради тепла"
+name: heat-gen
+consumes: {
+    items: [ "prax/1" ]
+}
+#drawer: DrawWarmupRegion
+warmupRate: 1000
+drawer: {
+    type: "DrawMulti"
+    drawers: [
+        { type: "DrawDefault" },
+        {
+            type: "DrawRegion"
+            suffix: "-warmup"    # ← Использует heat-gen-warmup.png
+            rotate: true         # ← Работает точно!
+            warmup: true         # ← Привязка к warmup (если есть такой параметр)
+        }
+    ]
+}

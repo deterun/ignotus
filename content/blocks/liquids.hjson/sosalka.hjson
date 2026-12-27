@@ -1,0 +1,15 @@
+type: Pump
+size: 2
+health: 120
+category: liquid
+requirements: [
+    {item: debris, amount: 30}
+    {item: stannum, amount: 25}
+    {item: babbit, amount: 5}
+]
+research: core-svalka
+localizedName: "Жидкостный сосатель"
+description: "дно озера пахнет шоколадом"
+name: sosalka
+researchCostMultiplier: 0.1
+pumpAmount: 0.15

@@ -1,0 +1,63 @@
+type: ContinuousTurret
+size: 4
+health: 1230
+armor: 3
+reloadTime: 0
+rotateSpeed: 5
+targetAir: true
+targetGround: true
+requirements: [
+  debris/450
+  drevoplast/150
+  redcozem/200
+  stannum/310
+
+
+]
+category: turret
+research: {
+  parent: rust-turret
+}
+localizedName: "Лютость"
+description: "Самая нищая турель для таких нищих, как ты."
+name: etha-turret
+shootType: {
+    type: ContinuousFlameBulletType
+    speed: 10
+    damage: 100
+    lifetime: 50
+    #colors: 6b0a0a, 8f0d0d, d24a4a
+    smokeColor: "727272"
+    width: 5
+    hitSize: 13
+    pierce: true
+    pierceCap: 8
+    hitEffect: {
+      type: WaveEffect
+      lifetime: 10
+      sizeFrom: 5
+      sizeTo: 0
+      colorFrom: "357db8"
+      colorTo: "ffaa0000"
+  }
+  despawnEffect: {
+      type: WaveEffect
+      lifetime: 10
+      sizeFrom: 5
+      sizeTo: 0
+      colorFrom: "666666"
+      colorTo: "66666600"
+    }
+    status: burning
+    statusDuration: 120
+    shake: 2
+    loopSound: flame
+}
+
+range: 500
+recoil: 1
+shootY: 1
+shootX: 0
+
+researchCostMultiplier: 0.1
+buildCostMultiplier: 0.9

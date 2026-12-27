@@ -1,0 +1,5 @@
+type: Floor
+size: 1
+name: floor-igno-prax
+useColor: true
+variants: 2

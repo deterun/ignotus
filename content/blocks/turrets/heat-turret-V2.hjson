@@ -1,0 +1,132 @@
+# PYRE: 4x4 liquid-fed continuous flamethrower for Mindustry v7+.
+# Put this file at content/blocks/pyre.hjson inside a mod folder.
+
+type: ContinuousLiquidTurret
+name: "Fyre"
+description: "A heavy flamethrower fed by oil or slag. Sweeps enemies with a continuous jet of fire."
+category: turret
+size: 4
+health: 2600
+armor: 8
+requirements: [lead/300, titanium/220, graphite/180, silicon/160, thorium/90]
+research: tsunami
+
+# 176 world units = 22 tiles; the beam uses the same length.
+range: 176
+rotateSpeed: 2.8
+shootCone: 12
+shootY: 17
+targetAir: true
+targetGround: true
+
+# The nozzle glows as it warms up. Oil and slag share the same input port.
+minWarmup: 0.65
+shootWarmupSpeed: 0.045
+recoil: 1.5
+cooldownTime: 40
+heatColor: "ff7138ff"
+liquidCapacity: 90
+liquidConsumed: 0.28  # per tick: 16.8 liquid units per second at 60 TPS
+
+# Procedural glow: no extra part textures required. The main sprites are
+# pyre.png, pyre-base.png and optionally pyre-heat.png.
+drawer: {
+  type: DrawTurret
+  parts: [
+    {
+      type: ShapePart
+      progress: warmup
+      circle: true
+      hollow: true
+      y: 1
+      radius: 5
+      radiusTo: 10
+      stroke: 0.5
+      strokeTo: 2
+      color: "ff9a52aa"
+      layer: 50.2
+    }
+    {
+      type: FlarePart
+      progress: warmup
+      y: 15
+      sides: 4
+      radius: 1
+      radiusTo: 11
+      stroke: 2.1
+      spinSpeed: 0.7
+      followRotation: true
+      color1: "ff742ddd"
+      color2: "fff1c5ff"
+    }
+  ]
+}
+
+# These are AMMO TYPES, not an extra consumes.liquid requirement. Connecting
+# an oil or slag conduit to the turret provides the fuel directly.
+ammoTypes: {
+  oil: {
+    type: ContinuousFlameBulletType
+    damage: 55
+    damageInterval: 6       # 550 base DPS per target at 60 TPS
+    length: 176
+    width: 7.2
+    lifetime: 18
+    hitSize: 8
+    pierceCap: 3
+    pierceArmor: true
+    buildingDamageMultiplier: 0.65
+    status: burning
+    statusDuration: 180
+    incendChance: 0.14
+    incendAmount: 3
+    incendSpread: 10
+    hitColor: "ff963bff"
+    lightColor: "ff8138ff"
+    lightStroke: 48
+    flareColor: "ffa14aff"
+    flareWidth: 3.4
+    flareLength: 32
+    colors: ["ff4a2266", "ff7436aa", "ffa141dd", "ffd875ee", "fff1beff"]
+    hitEffect: {
+      type: ParticleEffect
+      particles: 4
+      lifetime: 18
+      line: true
+      lenFrom: 8
+      lenTo: 0
+      strokeFrom: 2
+      strokeTo: 0
+      length: 18
+      cone: 360
+      colorFrom: "ffda86ff"
+      colorTo: "ff542000"
+    }
+  }
+
+  slag: {
+    type: ContinuousFlameBulletType
+    damage: 68
+    damageInterval: 6       # 680 base DPS per target at 60 TPS
+    length: 176
+    width: 8
+    lifetime: 18
+    hitSize: 9
+    pierceCap: 3
+    pierceArmor: true
+    buildingDamageMultiplier: 0.8
+    status: melting
+    statusDuration: 150
+    incendChance: 0.2
+    incendAmount: 3
+    incendSpread: 12
+    hitColor: "ffb36bff"
+    lightColor: "ff9a47ff"
+    lightStroke: 52
+    flareColor: "ffc477ff"
+    flareWidth: 4
+    flareLength: 36
+    colors: ["b94c2066", "ed6c2baa", "ff9844dd", "ffd075ee", "fff1cfff"]
+    hitEffect: hitFlameBeam
+  }
+}

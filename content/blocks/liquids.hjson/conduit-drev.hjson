@@ -1,0 +1,15 @@
+type: Conduit
+size: 1
+health: 50
+junctionReplacement: drev-junction
+category: liquid
+requirements: [
+    {item: drevoplast, amount: 1}
+]
+research: sosalka
+localizedName: "северный поток"
+description: "нет, здесь нету нефти."
+name: conduit-drev
+researchCostMultiplier: 0.5
+liquidCapacity: 20
+liquidPressure: 230

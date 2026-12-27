@@ -1,0 +1,77 @@
+type: flying
+outlineColor: 21202a
+health: 250
+buildSpeed: 2
+drag: 0.065
+itemCapacity: 50
+mineTier: 1
+mineSpeed: 6.5
+buildRange: 200
+speed: 4
+range: 90
+flying: true
+cellRegion: tellod-cell
+accel: 0.6
+targetGround: true
+targetAir: true
+rotateSpeed: 6.125
+research: {
+	parent: core-svalka
+	planet: ignotus-planet
+	requiresUnlock: false
+}
+weapons:[
+    {
+        x: 4
+        y:1
+        mirror: true
+        recoil: 1
+        shootSound: shootBig
+        reload: 20
+        alternate: false
+        rotate: false
+        
+        shoot:{
+            shots: 1
+            shotdelay: 0
+
+        }
+        
+
+        bullet:{
+            type: basicBulletType
+            #sprite: circle-bullet
+            speed: 6
+            damage: 25
+            lifetime: 40
+            width: 3
+            height: 9
+            recoil: 0.5
+            trailWidth: 2
+            trailLength:6
+            homingPower: 0.03
+            homingRange: 70
+            
+        }
+    },
+    {
+        type: RepairBeamWeapon
+        x: 0
+        y: 3
+        mirror: false
+        beamWidth: 0.3
+        widthSinMag: 0.10
+        repairSpeed: 1.5
+        fractionRepairSpeed: 0.02
+        range: 90
+        targetBuildings: true
+        targetUnits: false
+        autoTarget: false
+        continuous: true
+        controllable: true
+        name: tellod-weapon
+        
+        
+
+    }
+]

@@ -1,0 +1,38 @@
+type: PowerTurret
+size: 1
+health: 230
+armor: 20
+maxAmmo: 15
+requirements: [
+  debris/45
+]
+category: turret
+research: {
+  parent: core-svalka
+}
+localizedName: "Спора"
+description: "споровая спора"
+name: ignotus-bio-turret
+ammoPerShot: 1
+shootType: {
+    type: basicBulletType
+    speed: 5
+    damage: 100
+    lifetime: 28
+    width: 7
+    height: 9
+    splashDamage: 1
+    splashDamageRadius: 8
+  }
+
+reload: 60
+range: 140
+recoil: 2
+shootY: 5
+shootX: 0
+shoot: {
+  shots: 3
+  shotDelay: 5
+}
+researchCostMultiplier: 0.1
+buildCostMultiplier: 0.9

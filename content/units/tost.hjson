@@ -1,0 +1,187 @@
+# content/units/grom.hjson
+# ГРОМ — наземный штурмовой мех T2 для Serpulo
+# Mindustry 146+ · чистый HJSON, Java/JS не требуются
+
+name: tost
+description: Наземный штурмовой мех. Две чередующиеся импульсные пушки поражают наземные и воздушные цели, а попадания создают цепные молнии.
+type: tank
+
+# Живучесть и подвижность — около уровня T2 Serpulo
+health: 600
+armor: 2
+speed: 0.66
+hitSize: 11
+rotateSpeed: 4.2
+baseRotateSpeed: 5
+accel: 0.45
+drag: 0.16
+flying: false
+canBoost: false
+targetAir: true
+targetGround: true
+faceTarget: true
+
+deathExplosionEffect: dynamicExplosion
+
+# ГРОМ — альтернативная ветка улучшения Кинжала в T2
+research: dagger
+requirements: {
+  block: additive-reconstructor
+  previous: dagger
+}
+
+weapons: [
+  {
+    name: tost-cannon
+    x: 5.5
+    y: 1
+    shootY: 8
+    reload: 16
+    recoil: 2.6
+    recoilTime: 22
+    recoilPow: 1.6
+    rotate: true
+    rotateSpeed: 8
+    mirror: true
+    alternate: true
+    inaccuracy: 1.2
+    shootCone: 12
+    shootSound: shootSnap
+    ejectEffect: casing2
+
+    # Визуальные части анимируются реальной отдачей и нагревом оружия
+    parts: [
+      {
+        type: ShapePart
+        progress: recoil
+        circle: true
+        hollow: true
+        y: 8
+        radius: 1
+        radiusTo: 5.5
+        stroke: 0
+        strokeTo: 1.8
+        color: ffc85700
+        colorTo: fff3c4ff
+      }
+      {
+        type: HaloPart
+        progress: recoil
+        y: 8
+        shapes: 3
+        tri: true
+        radius: 0
+        radiusTo: 2.4
+        triLength: 0
+        triLengthTo: 7
+        haloRadius: 2
+        haloRadiusTo: 8
+        haloRotateSpeed: 1.5
+        rotateSpeed: 2
+        color: ff784f00
+        colorTo: ffc857ff
+      }
+      {
+        type: ShapePart
+        progress: warmup
+        y: 7
+        sides: 3
+        hollow: true
+        radius: 2.5
+        radiusTo: 3.5
+        stroke: 0.6
+        strokeTo: 1
+        rotateSpeed: 1.4
+        color: 6c727800
+        colorTo: ffc85788
+      }
+    ]
+
+    bullet: {
+      type: BasicBulletType
+      speed: 7.4
+      damage: 22
+      lifetime: 27
+      width: 7
+      height: 16
+      shrinkY: 0.15
+      knockback: 0.7
+      backColor: ff784f
+      frontColor: fff3c4
+
+      # Составной эффект выстрела: расходящаяся волна + линейные искры
+      shootEffect: [
+        {
+          type: WaveEffect
+          lifetime: 9
+          sizeFrom: 2
+          sizeTo: 15
+          strokeFrom: 2.2
+          strokeTo: 0
+          colorFrom: fff3c4
+          colorTo: ff9f4300
+        }
+        {
+          type: ParticleEffect
+          lifetime: 14
+          particles: 6
+          line: true
+          length: 22
+          baseLength: 2
+          cone: 16
+          strokeFrom: 2
+          strokeTo: 0
+          lenFrom: 5
+          lenTo: 1
+          colorFrom: fff3c4
+          colorTo: ff784f00
+        }
+      ]
+      smokeEffect: shootSmallSmoke
+
+      # Процедурный шлейф — отдельный эффект не нужен
+      trailLength: 12
+      trailWidth: 2.2
+      trailColor: ffb84d
+
+      # Волна и искры при реальном попадании
+      hitEffect: [
+        {
+          type: WaveEffect
+          lifetime: 12
+          sizeFrom: 2
+          sizeTo: 18
+          strokeFrom: 2
+          strokeTo: 0
+          colorFrom: fff3c4
+          colorTo: ff784f00
+        }
+        {
+          type: ParticleEffect
+          lifetime: 18
+          particles: 8
+          line: true
+          length: 26
+          cone: 180
+          strokeFrom: 2
+          strokeTo: 0
+          lenFrom: 5
+          lenTo: 1
+          colorFrom: ffc857
+          colorTo: ff784f00
+        }
+      ]
+      despawnEffect: hitBulletSmall
+
+      # Дополнительный урон и визуальная цепь по ближайшим целям
+      lightning: 2
+      lightningLength: 6
+      lightningLengthRand: 3
+      lightningDamage: 8
+      lightningColor: ffc857
+      lightningCone: 360
+      status: shocked
+      statusDuration: 45
+    }
+  }
+]

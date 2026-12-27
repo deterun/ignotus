@@ -1,0 +1,73 @@
+type: ItemTurret
+size: 2
+health: 450
+armor: 2
+maxAmmo: 50
+requirements: [
+debris/240
+stannum/120
+babbit/20
+]
+category: turret
+research: slab-turret
+localizedName: "Ржавчина"
+description: "ржавая турель стреляющая ржавчиной"
+name: rust-turret
+ammoPerShot: 2
+ammoTypes: {
+  debris: {
+    type: basicBulletType
+    speed: 5
+    damage: 3
+    lifetime: 46
+    width: 7
+    height:9
+    fragBullets: 3
+    fragBullet:{
+      type: BasicBulletType
+      speed: 2
+      damage: 10
+      lifetime: 10
+
+    }
+  }
+}
+reload: 10
+range: 230
+recoil: 2
+shootY: 6
+shootX: 0
+shoot: {
+  type: ShootSpread
+  shots: 3
+  spread: 5
+}
+researchCostMultiplier: 0.1
+buildCostMultiplier: 0.95
+drawer: {
+    type: DrawMulti
+    drawers: [
+        {
+            type: DrawTurret
+            #basePrefix: "rotor-"
+            parts: [
+              
+              {
+
+                type: RegionPart
+                suffix: "-barrel"
+        
+                // Базовый масштаб (постоянный):
+                xScl: 1.5        // масштаб по X
+                yScl: 1.5        // масштаб по Y
+        
+                // Анимация увеличения:
+                growProgress: warmup    
+                growX: 0.5              // +50% к ширине при progress=1
+                growY: 0.8              // +80% к длине при progress=1
+    }
+]
+        }
+
+    ]
+}

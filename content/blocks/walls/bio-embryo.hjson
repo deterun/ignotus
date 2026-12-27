@@ -1,0 +1,11 @@
+type: Wall
+size: 2
+health: 500
+category: defense
+localizedName: "зародыш"
+name: bio-embryo
+armor: 10
+update: true
+requirements: [
+debris/6
+]

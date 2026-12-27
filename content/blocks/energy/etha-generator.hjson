@@ -1,0 +1,23 @@
+type: ConsumeGenerator
+size: 2
+health: 200
+requirements: [
+debris/40
+stannum/50
+redcozem/10
+]
+category: power
+research: grelka-generator
+researchCostMultiplier: 0.2
+localizedName: "Спиртовой генератор"
+description: "сжигает спирт ради энергии"
+details: "[red]ИГНОТУСЯНЕ МЕРТВЫ \n [red]СПИРТ ЭТО ТОПЛИВО \n [red]ИГНОТУС ПОЛОН"
+name: etha-generator
+powerProduction: 10
+placeableliquid: true
+generateEffect: generatespark
+itemDuration: 60
+consumes: {
+    liquid: ethanol/1 
+  }
+liquidCapacity: 300

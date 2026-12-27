@@ -1,0 +1,8 @@
+type: Floor
+size: 1
+localizedName: "разлом"
+name: heat-rift
+variants: 3
+attributes:{
+    heat: 1.0
+}

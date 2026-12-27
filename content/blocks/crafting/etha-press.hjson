@@ -1,0 +1,25 @@
+type: GenericCrafter
+size: 2
+health: 230
+category: crafting
+requirements: [
+    {item: debris, amount: 30}
+    {item: drevoplast, amount: 10}
+    {item: babbit, amount: 4}
+]
+research: drevorost
+localizedName: "этаноловый пресс"
+description: "Без каких-нибудь особенных затрат Создан этот самогонный аппарат А приносит он, друзья, доход Между прочим, круглый год!"
+name: etha-press
+researchCostMultiplier: 0.3
+craftTime: 10
+warmupSpeed: 0.05
+
+consumes: {
+
+    items:[
+        drevoplast/1
+    ]
+    power: 0.2
+    }
+outputLiquid: ethanol/3

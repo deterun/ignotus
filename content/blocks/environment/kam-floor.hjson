@@ -1,0 +1,11 @@
+type: Floor
+size: 1
+localizedName: "БЛЖ"
+name: kam-floor
+isLiquid: true
+liquidDrop: kam
+drownTime: 500
+cacheLayer: tar
+floating: true
+variants: 1
+canDrown: true

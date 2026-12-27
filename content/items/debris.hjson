@@ -1,0 +1,10 @@
+name: debris
+localizedName: "Обломки"
+description: ""
+color: "3f372f"
+flammability: 0.0
+explosiveness: 0.0
+radioactivity: 0.0
+charge: 0.0
+hardness: 1.0
+research: core-svalka

@@ -1,0 +1,13 @@
+type: Wall
+size: 2
+health: 2000
+requirements: [
+debris/24
+]
+category: defense
+research: debris-wall
+researchCostMultiplier: 0.2
+localizedName: "Большая стена из обломков"
+description: "ДА, ЭТО ТВОЙ ШАНС СТАТЬ [[БОЛЬШАЯ СТЕНА]]"
+name: debris-wall-big
+armor: 1

@@ -1,0 +1,15 @@
+type: LiquidJunction
+size: 1
+health: 50
+category: liquid
+requirements: [
+    {item: drevoplast, amount: 1}
+]
+research: conduit-drev
+localizedName: "жидкий перекресток"
+description: "перекресток для жидких."
+details: "[brown]жидкий стульчик"
+name: drev-junction
+researchCostMultiplier: 0.5
+liquidCapacity: 20
+liquidPressure: 230

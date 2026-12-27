@@ -1,0 +1,30 @@
+type: GenericCrafter
+size: 2
+health: 230
+category: crafting
+requirements: [
+    {item: debris, amount: 60}
+    {item: redcozem, amount: 10}
+    {item: babbit, amount: 4}
+]
+research: {
+    parent: floty-separator
+    planet: ignotus-planet
+}
+localizedName: "Древороститель"
+description: "деревья на безжизненной планете? ИЗ СПИРТА И ПЛАСТИКА??? абсурд."
+name: drevorost
+researchCostMultiplier: 0.3
+craftTime: 30
+warmupSpeed: 0.05
+itemCapacity: 30
+consumes: {
+    liquids:{
+        liquids:[
+            kam/0.5
+        ]
+    }
+    power: 0.5
+    
+}
+outputItem: drevoplast/1

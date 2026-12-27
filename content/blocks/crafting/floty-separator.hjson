@@ -1,0 +1,32 @@
+type: GenericCrafter
+size: 3
+health: 330
+category: crafting
+requirements: [
+    {item: debris, amount: 65}
+    {item: stannum, amount: 30}
+    {item: babbit, amount: 15}
+]
+research: foundry
+localizedName: "флотационный сепаратор"
+description: "страдание приносит нам непонятный порошок, класс!"
+name: floty-separator
+researchCostMultiplier: 0.3
+craftTime: 40
+warmupSpeed: 0.05
+itemCapacity: 30
+consumes: {
+    liquids:{
+        liquids:[
+            kam/0.3
+        ]
+    }
+    power: 2.5
+    items: {
+        items: [
+            
+            prax/6
+        ]
+    }
+}
+outputItem: redcozem/3

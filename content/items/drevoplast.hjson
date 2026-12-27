@@ -1,0 +1,11 @@
+
+name: drevoplast
+localizedName: "Древопласт"
+description: "Пластмассовый мир победил, Макет оказался сильней, Последний кораблик остыл, Последний фонарик устал..."
+color: "2c4bd3"
+flammability: 0.1
+explosiveness: 0.0
+radioactivity: 0.0
+charge: 0.0
+hardness: 0.2
+research: prax

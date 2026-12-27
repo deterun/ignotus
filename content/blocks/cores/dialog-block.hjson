@@ -1,0 +1,8 @@
+type: Wall
+name: Диалоговый блок
+description: "Нажми, чтобы начать диалог"
+health: 100
+size: 1
+requirements: [ ]
+category: effect
+buildVisibility: sandboxOnly
