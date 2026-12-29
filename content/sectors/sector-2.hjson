@@ -9,11 +9,11 @@ sector: 3
 difficulty: 2
 alwaysUnlocked: false
 research: {
-	parent: "sector-1-V3"
+	parent: "sector-1-V4"
 	content: "sector"
 	requiresUnlock: false
 	objectives: [
 		{
     		type: SectorComplete
-        	preset: "sector-1-V3"
+        	preset: "sector-1-V4"
       	}]}
