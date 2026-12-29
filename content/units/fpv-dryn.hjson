@@ -10,8 +10,8 @@ targetAir: true
 rotateSpeed: 6.125
 flying: true
 research: {
-    parent: core-svalka
-    requiresUnlock: false
+    parent: dron-constructor
+    requiresUnlock: true
 }
 targetFlags: ["turret", "generator"]
 hitSize: 10

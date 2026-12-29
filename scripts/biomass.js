@@ -8,15 +8,16 @@
 //      ignotus-bio-heart   4x4, update: true
 //      ignotus-bio-embryo  2x2, update: true
 //      ignotus-bio-cell    1x1, update: true    (активный край сети)
-//      ignotus-bio-dead    1x1, update НЕ нужен (застывшая стена)
+//      ignotus-bio-dead    1x1, update НЕ нужен (застывшая стена, но у блока
+//                          должна быть постройка: type Wall / destructible)
 //  Любые другие блоки (заводы, турели...) перечисляются в STRUCTS ниже.
 //  Скрипт только ставит их по имени, как они работают — решает hjson.
 //
 //  Как это работает:
-//   * Масса «ест» тепло. Клетка, выросшая рядом с горячим тайлом
-//     (разлом) или горячим блоком, даёт очки каждую секунду.
+//   * Масса «ест» тепло. Клетка рядом с горячим тайлом (разлом) или
+//     горячим блоком даёт очки каждую секунду.
 //   * Очки делятся на два запаса: на рост (клетки) и на постройки
-//     (заводы, турели, зародыши сердец).
+//     (заводы, турели, зародыши сердец). Запасы сохраняются с картой.
 //   * Рост: активная клетка (край сети) тратит очки и занимает соседний
 //     тайл; направление смещено к теплу. Без очков рост стоит.
 //   * Постройки из STRUCTS ставятся рядом с краем сети, когда хватает
@@ -37,34 +38,34 @@
         // --- очки ---
         startPoints: 10,         // стартовый запас (и на рост, и на постройки)
         baseIncome: 0.3,         // очков в секунду без тепла
-        heatIncome: 10.0,         // очков в секунду за каждую «питающуюся» клетку
+        heatIncome: 10.0,        // очков в секунду за каждую «питающуюся» клетку
         feedRadius: 2,           // тайлов: клетка так близко к теплу питается
         buildShare: 0.4,         // доля дохода на постройки (остальное на рост)
-        maxPoints: 300,          // потолок каждого из запасов
+        maxPoints: 500,          // потолок каждого запаса (не меньше самой дорогой цены!)
 
         // --- рост ---
         cellCost: 1,             // цена одной клетки
-        growInterval: 2,        // тиков между порциями роста (60 тиков = 1 с)
+        growInterval: 2,         // тиков между порциями роста (60 тиков = 1 с)
         growPerStep: 6,          // максимум клеток за порцию
         heatSeek: 0.75,          // шанс выбрать тайл ближе к теплу (иначе случайный)
-        maxCells: 150000,          // потолок числа клеток (защита от лагов)
+        maxCells: 150000,        // потолок числа построек массы (защита от лагов)
 
         // --- сердца ---
-        embryoCost: 400,          // цена зародыша
-        heartCost: 180,           // цена превращения зародыша в сердце
+        embryoCost: 400,         // цена зародыша
+        heartCost: 180,          // цена превращения зародыша в сердце
         maxHearts: 6,            // сердца + зародыши вместе
-        embryoMinDist: 17,        // расстояние зародыша от сердца (тайлы)
+        embryoMinDist: 17,       // расстояние зародыша от сердца (тайлы)
         embryoMaxDist: 160,
 
         // --- прочее ---
         regenInterval: 30,       // каждая клетка лечится раз в столько тиков
         regenPercent: 0.02,      // доля максимального HP за одно лечение
         wakeChance: 0.05,        // шанс проверки «пора проснуться» у застывшей клетки
-        corrodeDamage: 150,       // урон чужой постройке рядом за срабатывание
+        corrodeDamage: 150,      // урон чужой постройке рядом за срабатывание
+        corrodeWithoutPoints: true, // false: разъедать только когда есть очки на рост
         chillDuration: 300,      // сколько тиков держится метка охлаждения
         chillBonusDamage: 6,     // доп. урон мимо брони за попадание холодом
-        scanInterval: 600,       // как часто искать постройки среди обновляемых (тики)
-        heatSpotLimit: 600       // потолок точек тепла
+        scanInterval: 600        // как часто искать постройки и тепло (тики)
     };
 
     // Постройки за очки. Порядок = приоритет. Меняйте имена на свои блоки.
@@ -81,27 +82,52 @@
     // Блоки с этими именами накладывают охлаждение (имя с префиксом мода)
     var COLD_TURRETS = { "ignotus-kryo-turret": true };
 
+    var TAG_GROW = "biomass-grow", TAG_BUILD = "biomass-build";
+
+    var STRUCT_NAMES = {};
+    for (var s = 0; s < STRUCTS.length; s++) STRUCT_NAMES[STRUCTS[s].name] = true;
+
+    // ===== МНОЖЕСТВО ПОЗИЦИЙ =====
+    // Добавление, удаление и проверка за O(1); list можно читать как массив.
+    function makeSet() { return { list: [], at: {} }; }
+    function setHas(s, pos) { return s.at[pos] !== undefined; }
+    function setAdd(s, pos) {
+        if (s.at[pos] !== undefined) return;
+        s.at[pos] = s.list.length;
+        s.list.push(pos);
+    }
+    function setDel(s, pos) {
+        var i = s.at[pos];
+        if (i === undefined) return;
+        var last = s.list.pop();
+        if (i < s.list.length) { s.list[i] = last; s.at[last] = i; }
+        delete s.at[pos];
+    }
+
     // ===== СОСТОЯНИЕ =====
     var B = { heart: null, embryo: null, cell: null, dead: null };
     var ready = false;
     var failed = 0;
     var tick = 0;
+    var generation = 0;
 
     var growPts = 0, buildPts = 0;
 
-    var known = {};      // pos -> true, все зарегистрированные постройки массы
-    var all = [];        // pos построек массы (для регенерации)
-    var active = [];     // pos активных клеток (край)
-    var hearts = [];     // pos больших сердец
-    var embryos = {};    // pos -> тик рождения
-    var chilled = {};    // pos -> тик, до которого клетка охлаждена
-    var feederSet = {};  // pos -> true, клетки у тепла (дают очки)
-    var structs = {};    // имя блока -> [pos]
-    var structBlocks = {};   // имя -> блок (кэш)
+    var all = makeSet();      // все клетки, сердца и зародыши
+    var active = makeSet();   // активные клетки (край)
+    var hearts = makeSet();   // большие сердца
+    var embryos = makeSet();  // зародыши
+    var feeders = makeSet();  // клетки у тепла (дают очки)
+    var chilled = {};         // pos -> тик, до которого клетка охлаждена
+    var structs = {};         // имя блока -> множество позиций
+    var structBlocks = {};    // имя -> блок (кэш)
     var structWarned = {};
-    var heatX = [], heatY = [];            // точки тепла (тайлы)
     var floorHeatX = [], floorHeatY = [];  // тепло пола (считается один раз)
-    var regenCursor = 0;
+    var heatField = [];       // расстояние до тепла для каждого тайла
+    var heatSig = null;       // чтобы не пересчитывать поле без изменений
+    var hasHeat = false;
+    var mapW = 0, mapH = 0;
+    var regenCursor = 0, regenAcc = 0;
 
     var HEAT_ATTR = null;
     var HEAT_BLOCK = null;
@@ -124,6 +150,12 @@
         return B.heart != null && B.embryo != null && B.cell != null && B.dead != null;
     }
 
+    function checkConfig() {
+        var top = Math.max(CFG.embryoCost, CFG.heartCost, CFG.cellCost);
+        for (var i = 0; i < STRUCTS.length; i++) top = Math.max(top, STRUCTS[i].cost);
+        if (top > CFG.maxPoints) err("maxPoints (" + CFG.maxPoints + ") меньше самой дорогой цены (" + top + ")");
+    }
+
     function kindOf(block) {
         if (block === B.cell) return "cell";
         if (block === B.dead) return "dead";
@@ -132,14 +164,9 @@
         return null;
     }
 
-    function structDefByName(name) {
-        for (var i = 0; i < STRUCTS.length; i++) if (STRUCTS[i].name === name) return STRUCTS[i];
-        return null;
-    }
-
-    function removeFrom(arr, pos) {
-        var i = arr.indexOf(pos);
-        if (i >= 0) { arr[i] = arr[arr.length - 1]; arr.pop(); }
+    function structSet(name) {
+        if (!structs[name]) structs[name] = makeSet();
+        return structs[name];
     }
 
     function register(b) {
@@ -148,37 +175,46 @@
         if (kind == null) {
             // блок из списка построек?
             var nm = String(b.block.name);
-            if (structDefByName(nm) != null) {
-                if (!structs[nm]) structs[nm] = [];
-                if (structs[nm].indexOf(pos) < 0) structs[nm].push(pos);
-            }
+            if (STRUCT_NAMES[nm]) setAdd(structSet(nm), pos);
             return;
         }
-        if (!known[pos]) {
-            known[pos] = true; all.push(pos);
-            if ((kind == "cell" || kind == "dead") && heatX.length > 0 &&
-                heatDist(b.tile.x, b.tile.y) <= CFG.feedRadius) feederSet[pos] = true;
-        }
-        if (kind == "cell" && active.indexOf(pos) < 0) active.push(pos);
-        if (kind == "heart" && hearts.indexOf(pos) < 0) hearts.push(pos);
-        if (kind == "embryo" && embryos[pos] === undefined) embryos[pos] = tick;
+        setAdd(all, pos);
+        if ((kind == "cell" || kind == "dead") && nearHeat(b.tile.x, b.tile.y)) setAdd(feeders, pos);
+        if (kind == "cell") setAdd(active, pos);
+        if (kind == "heart") setAdd(hearts, pos);
+        if (kind == "embryo") setAdd(embryos, pos);
     }
 
     function forget(pos) {
-        delete known[pos];
         delete chilled[pos];
-        delete embryos[pos];
-        delete feederSet[pos];
-        removeFrom(hearts, pos);
-        removeFrom(active, pos);
+        setDel(all, pos);
+        setDel(active, pos);
+        setDel(hearts, pos);
+        setDel(embryos, pos);
+        setDel(feeders, pos);
     }
 
     function reset() {
-        known = {}; all = []; active = []; hearts = []; embryos = {};
-        chilled = {}; feederSet = {}; structs = {}; heatX = []; heatY = [];
-        floorHeatX = []; floorHeatY = [];
-        regenCursor = 0; tick = 0;
+        all = makeSet(); active = makeSet(); hearts = makeSet();
+        embryos = makeSet(); feeders = makeSet();
+        chilled = {}; structs = {};
+        floorHeatX = []; floorHeatY = []; heatField = []; heatSig = null; hasHeat = false;
+        regenCursor = 0; regenAcc = 0; tick = 0;
         growPts = CFG.startPoints; buildPts = CFG.startPoints;
+    }
+
+    // ===== СОХРАНЕНИЕ ОЧКОВ =====
+    // rules.tags сохраняется вместе с картой, иначе загрузка обнуляет запасы.
+    function loadPoints() {
+        var g = Vars.state.rules.tags.get(TAG_GROW);
+        var b = Vars.state.rules.tags.get(TAG_BUILD);
+        if (g != null && !isNaN(Number(String(g)))) growPts = Number(String(g));
+        if (b != null && !isNaN(Number(String(b)))) buildPts = Number(String(b));
+    }
+
+    function savePoints() {
+        Vars.state.rules.tags.put(TAG_GROW, String(growPts));
+        Vars.state.rules.tags.put(TAG_BUILD, String(buildPts));
     }
 
     // ===== ГЕОМЕТРИЯ =====
@@ -192,8 +228,9 @@
         return true;
     }
 
-    // Свободны ли тайлы области; свои клетки и зародыши считаются свободными
-    function areaOk(cx, cy, size, team) {
+    // Свободны ли тайлы области; свои клетки считаются свободными,
+    // из зародышей — только тот, что стоит в selfPos
+    function areaOk(cx, cy, size, team, selfPos) {
         var lo = footLo(size), hi = footHi(size);
         for (var dx = lo; dx <= hi; dx++) {
             for (var dy = lo; dy <= hi; dy++) {
@@ -205,6 +242,7 @@
                 if (b == null) return false; // статичная стена
                 var k = kindOf(b.block);
                 if (k == null || k == "heart" || b.team != team) return false;
+                if (k == "embryo" && b.tile.pos() !== selfPos) return false;
             }
         }
         return true;
@@ -221,13 +259,26 @@
         return true;
     }
 
+    // Не залезает ли постройка на место будущего сердца
+    function hitsReserved(ox, oy, size) {
+        var lo = footLo(size), hi = footHi(size);
+        var hLo = footLo(B.heart.size), hHi = footHi(B.heart.size);
+        for (var i = 0; i < embryos.list.length; i++) {
+            var t = Vars.world.tile(embryos.list[i]);
+            if (t == null) continue;
+            if (ox + hi >= t.x + hLo && ox + lo <= t.x + hHi &&
+                oy + hi >= t.y + hLo && oy + lo <= t.y + hHi) return true;
+        }
+        return false;
+    }
+
     function clearArea(cx, cy, size) {
         var lo = footLo(size), hi = footHi(size);
         for (var dx = lo; dx <= hi; dx++) {
             for (var dy = lo; dy <= hi; dy++) {
                 var t = Vars.world.tile(cx + dx, cy + dy);
                 if (t != null && t.block() !== Blocks.air) {
-                    removeFrom(active, t.pos());
+                    if (t.build != null) forget(t.build.tile.pos());
                     t.setNet(Blocks.air);
                 }
             }
@@ -281,9 +332,8 @@
     function scanFloorHeat() {
         floorHeatX = []; floorHeatY = [];
         if (HEAT_ATTR == null) return;
-        var w = Vars.world.width(), h = Vars.world.height();
-        for (var x = 0; x < w; x++) {
-            for (var y = 0; y < h; y++) {
+        for (var x = 0; x < mapW; x++) {
+            for (var y = 0; y < mapH; y++) {
                 var t = Vars.world.tile(x, y);
                 if (t == null) continue;
                 var v = t.floor().attributes.get(HEAT_ATTR);
@@ -292,23 +342,69 @@
         }
     }
 
+    function relax(i, j, cost) {
+        if (heatField[j] + cost < heatField[i]) heatField[i] = heatField[j] + cost;
+    }
+
+    // Поле расстояний за два прохода по карте. Считается только когда
+    // тепло изменилось, зато потом расстояние берётся мгновенно.
     function rebuildHeat(buildHeat) {
-        var xs = [], ys = [], i;
-        var step = Math.max(1, Math.ceil(floorHeatX.length / CFG.heatSpotLimit));
-        for (i = 0; i < floorHeatX.length; i += step) { xs.push(floorHeatX[i]); ys.push(floorHeatY[i]); }
-        for (i = 0; i < buildHeat.length; i += 2) { xs.push(buildHeat[i]); ys.push(buildHeat[i + 1]); }
-        heatX = xs; heatY = ys;
+        var sig = buildHeat.join();
+        if (sig === heatSig) return;
+        heatSig = sig;
+
+        var n = mapW * mapH, i, x, y, D = 1.414;
+        heatField = new Array(n);
+        for (i = 0; i < n; i++) heatField[i] = 9999;
+        for (i = 0; i < floorHeatX.length; i++) heatField[floorHeatX[i] + floorHeatY[i] * mapW] = 0;
+        for (i = 0; i < buildHeat.length; i += 2) heatField[buildHeat[i] + buildHeat[i + 1] * mapW] = 0;
+        hasHeat = floorHeatX.length > 0 || buildHeat.length > 0;
+
+        if (hasHeat) {
+            for (y = 0; y < mapH; y++) {
+                for (x = 0; x < mapW; x++) {
+                    i = x + y * mapW;
+                    if (x > 0) relax(i, i - 1, 1);
+                    if (y > 0) {
+                        relax(i, i - mapW, 1);
+                        if (x > 0) relax(i, i - mapW - 1, D);
+                        if (x < mapW - 1) relax(i, i - mapW + 1, D);
+                    }
+                }
+            }
+            for (y = mapH - 1; y >= 0; y--) {
+                for (x = mapW - 1; x >= 0; x--) {
+                    i = x + y * mapW;
+                    if (x < mapW - 1) relax(i, i + 1, 1);
+                    if (y < mapH - 1) {
+                        relax(i, i + mapW, 1);
+                        if (x > 0) relax(i, i + mapW - 1, D);
+                        if (x < mapW - 1) relax(i, i + mapW + 1, D);
+                    }
+                }
+            }
+        }
+        refreshFeeders();
     }
 
     // Расстояние (тайлы) до ближайшей точки тепла; 9999 если тепла нет
     function heatDist(x, y) {
-        var best = 9999;
-        for (var i = 0; i < heatX.length; i++) {
-            var dx = heatX[i] - x, dy = heatY[i] - y;
-            var d = dx * dx + dy * dy;
-            if (d < best) best = d;
+        return hasHeat ? heatField[x + y * mapW] : 9999;
+    }
+
+    function nearHeat(x, y) {
+        return heatDist(x, y) <= CFG.feedRadius;
+    }
+
+    // Тепло могло появиться или погаснуть: пересчитать, кто питается
+    function refreshFeeders() {
+        feeders = makeSet();
+        for (var i = 0; i < all.list.length; i++) {
+            var b = Vars.world.build(all.list[i]);
+            if (b == null) continue;
+            var k = kindOf(b.block);
+            if ((k == "cell" || k == "dead") && nearHeat(b.tile.x, b.tile.y)) setAdd(feeders, all.list[i]);
         }
-        return best == 9999 ? 9999 : Math.sqrt(best);
     }
 
     // ===== СКАНИРОВАНИЕ =====
@@ -317,7 +413,7 @@
         var buildHeat = [];
         Groups.build.each(function (b) {
             if (b == null || b.tile == null) return;
-            if (kindOf(b.block) != null || structDefByName(String(b.block.name)) != null) {
+            if (kindOf(b.block) != null || STRUCT_NAMES[String(b.block.name)]) {
                 register(b);
             } else if (HEAT_BLOCK != null) {
                 try {
@@ -330,40 +426,31 @@
         rebuildHeat(buildHeat);
         if (CFG.debug) {
             log("скан: очки рост " + Math.floor(growPts) + ", постройки " + Math.floor(buildPts) +
-                ", питающихся клеток " + countFeeders() + ", сердец " + hearts.length +
-                ", построек массы " + all.length + ", активных " + active.length);
+                ", питающихся клеток " + feeders.list.length + ", сердец " + hearts.list.length +
+                ", построек массы " + all.list.length + ", активных " + active.list.length);
         }
     }
 
-    // Полный обход тайлов: находит и застывшие клетки. Один раз при загрузке.
+    // Полный обход тайлов: находит застывшие клетки и необновляемые постройки.
     function scanTiles() {
-        var w = Vars.world.width(), h = Vars.world.height();
-        for (var x = 0; x < w; x++) {
-            for (var y = 0; y < h; y++) {
+        for (var x = 0; x < mapW; x++) {
+            for (var y = 0; y < mapH; y++) {
                 var t = Vars.world.tile(x, y);
                 if (t == null) continue;
                 var b = t.build;
-                if (b != null && b.tile === t && kindOf(b.block) != null) register(b);
+                if (b != null && b.tile === t) register(b);
             }
         }
     }
 
     // ===== ОЧКИ =====
-    function countFeeders() {
-        var n = 0;
-        for (var k in feederSet) n++;
-        return n;
-    }
-
     function incomeStep() {
-        var f = 0;
-        for (var k in feederSet) {
-            var b = Vars.world.build(Number(k));
+        for (var i = feeders.list.length - 1; i >= 0; i--) {
+            var b = Vars.world.build(feeders.list[i]);
             var kind = b == null ? null : kindOf(b.block);
-            if (kind == "cell" || kind == "dead") f++;
-            else delete feederSet[k];
+            if (kind != "cell" && kind != "dead") setDel(feeders, feeders.list[i]);
         }
-        var inc = CFG.baseIncome + f * CFG.heatIncome;
+        var inc = CFG.baseIncome + feeders.list.length * CFG.heatIncome;
         growPts = Math.min(CFG.maxPoints, growPts + inc * (1 - CFG.buildShare));
         buildPts = Math.min(CFG.maxPoints, buildPts + inc * CFG.buildShare);
     }
@@ -373,18 +460,15 @@
     function spawnCell(t, team) {
         t.setNet(B.cell, team, 0);
         if (t.build == null) return false;
-        var pos = t.pos();
-        known[pos] = true;
-        all.push(pos);
-        active.push(pos);
-        if (heatX.length > 0 && heatDist(t.x, t.y) <= CFG.feedRadius) feederSet[pos] = true;
+        forget(t.pos()); // на этом месте могла остаться запись о погибшей клетке
+        register(t.build);
         return true;
     }
 
     function convertToDead(b) {
         var t = b.tile, team = b.team, pos = t.pos();
         var frac = b.health / b.maxHealth;
-        removeFrom(active, pos);
+        setDel(active, pos);
         t.setNet(B.dead, team, 0);
         if (t.build != null) t.build.health = t.build.maxHealth * frac;
     }
@@ -392,7 +476,7 @@
     // Выбор тайла (смещён к теплу) и постановка клетки. true, если поставили.
     function tryGrow(src, cand) {
         var pick = null, i;
-        if (Math.random() < CFG.heatSeek && heatX.length > 0) {
+        if (hasHeat && Math.random() < CFG.heatSeek) {
             var bestD = 99999;
             for (i = 0; i < cand.length; i++) {
                 var d = heatDist(cand[i].x, cand[i].y) + Math.random() * 0.5;
@@ -403,41 +487,41 @@
         return spawnCell(pick, src.team);
     }
 
-    function growStep() {
-        if (growPts < CFG.cellCost) return;
-        if (all.length >= CFG.maxCells) return;
+    // Живые источники роста; мёртвые записи заодно удаляются
+    function collectSources(set, block, out) {
+        for (var i = set.list.length - 1; i >= 0; i--) {
+            var pos = set.list[i];
+            var b = Vars.world.build(pos);
+            if (b == null || b.block !== block) { forget(pos); continue; }
+            out.push(b);
+        }
+    }
 
-        var srcs = [], i, b;
-        for (i = hearts.length - 1; i >= 0; i--) {
-            b = Vars.world.build(hearts[i]);
-            if (b == null || b.block !== B.heart) { forget(hearts[i]); continue; }
-            srcs.push(b);
-        }
-        for (var k in embryos) {
-            b = Vars.world.build(Number(k));
-            if (b == null || b.block !== B.embryo) { forget(Number(k)); continue; }
-            srcs.push(b);
-        }
+    function growStep() {
+        var canPay = growPts >= CFG.cellCost && all.list.length < CFG.maxCells;
+        if (!canPay && !CFG.corrodeWithoutPoints) return;
+
+        var srcs = [], i;
+        collectSources(hearts, B.heart, srcs);
+        collectSources(embryos, B.embryo, srcs);
         if (srcs.length == 0) return; // без сердца рост стоит
 
-        var budget = Math.min(CFG.growPerStep, Math.floor(growPts / CFG.cellCost));
+        var budget = canPay ? Math.min(CFG.growPerStep, Math.floor(growPts / CFG.cellCost)) : 0;
 
         // 1) от источников (сердце, зародыш)
-        var s = srcs[(Math.random() * srcs.length) | 0];
-        var cand = ringFree(s);
-        if (cand.length > 0 && budget > 0 && tryGrow(s, cand)) { growPts -= CFG.cellCost; budget--; }
+        if (budget > 0) {
+            var src = srcs[(Math.random() * srcs.length) | 0];
+            var cand = ringFree(src);
+            if (cand.length > 0 && tryGrow(src, cand)) { growPts -= CFG.cellCost; budget--; }
+        }
 
-        // 2) от активных клеток
-        var attempts = Math.min(CFG.growPerStep, active.length);
-        for (i = 0; i < attempts && budget > 0; i++) {
-            if (active.length == 0) break;
-            var idx = (Math.random() * active.length) | 0;
-            var pos = active[idx];
+        // 2) от активных клеток: разъедание и застывание не зависят от очков
+        var attempts = Math.min(CFG.growPerStep, active.list.length);
+        for (i = 0; i < attempts && active.list.length > 0; i++) {
+            if (budget <= 0 && !CFG.corrodeWithoutPoints) break;
+            var pos = active.list[(Math.random() * active.list.length) | 0];
             var c = Vars.world.build(pos);
-            if (c == null || c.block !== B.cell) {
-                active[idx] = active[active.length - 1]; active.pop();
-                continue;
-            }
+            if (c == null || c.block !== B.cell) { setDel(active, pos); continue; }
             var touched = corrode(c);
             var free = ringFree(c);
             if (free.length == 0) {
@@ -445,17 +529,11 @@
                 if (!touched && c.health >= c.maxHealth - 1) convertToDead(c);
                 continue;
             }
-            if (tryGrow(c, free)) { growPts -= CFG.cellCost; budget--; }
+            if (budget > 0 && tryGrow(c, free)) { growPts -= CFG.cellCost; budget--; }
         }
     }
 
     // ===== СЕРДЦА И ЗАРОДЫШИ =====
-    function countEmbryos() {
-        var n = 0;
-        for (var k in embryos) n++;
-        return n;
-    }
-
     // true, если зародыш поставлен
     function trySpawnEmbryo(heart) {
         var team = heart.team;
@@ -465,17 +543,17 @@
             var dist = CFG.embryoMinDist + Math.random() * (CFG.embryoMaxDist - CFG.embryoMinDist);
             var x = Math.round(heart.tile.x + Math.cos(ang) * dist);
             var y = Math.round(heart.tile.y + Math.sin(ang) * dist);
-            if (!areaOk(x, y, 2, team)) continue;
-            var d = heatX.length > 0 ? heatDist(x, y) : Math.random() * 100;
+            // место проверяется сразу под будущее сердце
+            if (!areaOk(x, y, B.heart.size, team, -1)) continue;
+            if (tooClose(embryos.list, x, y, B.heart.size + 1)) continue;
+            var d = hasHeat ? heatDist(x, y) : Math.random() * 100;
             if (d < bestD) { bestD = d; best = Vars.world.tile(x, y); }
         }
         if (best == null) return false;
-        clearArea(best.x, best.y, 2);
+        clearArea(best.x, best.y, B.embryo.size);
         best.setNet(B.embryo, team, 0);
         if (best.build == null) return false;
-        var pos = best.pos();
-        known[pos] = true; all.push(pos);
-        embryos[pos] = tick;
+        register(best.build);
         return true;
     }
 
@@ -484,15 +562,11 @@
         var e = Vars.world.build(pos);
         if (e == null || e.block !== B.embryo) { forget(pos); return false; }
         var t = e.tile, team = e.team;
-        if (!areaOk(t.x, t.y, 4, team)) return false;
-        clearArea(t.x, t.y, 4);
+        if (!areaOk(t.x, t.y, B.heart.size, team, pos)) return false;
+        clearArea(t.x, t.y, B.heart.size);
         t.setNet(B.heart, team, 0);
         if (t.build == null) return false;
-        delete embryos[pos];
-        var hp = t.pos();
-        known[hp] = true;
-        if (all.indexOf(hp) < 0) all.push(hp);
-        if (hearts.indexOf(hp) < 0) hearts.push(hp);
+        register(t.build);
         return true;
     }
 
@@ -509,13 +583,12 @@
     }
 
     function structCount(name) {
-        var arr = structs[name];
-        if (!arr) return 0;
-        for (var i = arr.length - 1; i >= 0; i--) {
-            var b = Vars.world.build(arr[i]);
-            if (b == null || String(b.block.name) !== name) { arr[i] = arr[arr.length - 1]; arr.pop(); }
+        var set = structSet(name);
+        for (var i = set.list.length - 1; i >= 0; i--) {
+            var b = Vars.world.build(set.list[i]);
+            if (b == null || String(b.block.name) !== name) setDel(set, set.list[i]);
         }
-        return arr.length;
+        return set.list.length;
     }
 
     function tooClose(positions, x, y, minDist) {
@@ -531,31 +604,31 @@
 
     // Ставит блок рядом со случайной активной клеткой. true, если поставили.
     function tryPlaceStruct(def, blk) {
-        if (active.length == 0) return false;
+        if (active.list.length == 0) return false;
         var size = blk.size, lo = footLo(size), hi = footHi(size);
         for (var tries = 0; tries < 10; tries++) {
-            var c = Vars.world.build(active[(Math.random() * active.length) | 0]);
+            var c = Vars.world.build(active.list[(Math.random() * active.list.length) | 0]);
             if (c == null || c.block !== B.cell) continue;
             var d = (Math.random() * 4) | 0;
             var dx = NX[d], dy = NY[d];
             var ox = dx > 0 ? c.tile.x + 1 - lo : (dx < 0 ? c.tile.x - 1 - hi : c.tile.x);
             var oy = dy > 0 ? c.tile.y + 1 - lo : (dy < 0 ? c.tile.y - 1 - hi : c.tile.y);
             if (!footFree(ox, oy, size)) continue;
-            if (def.minDistSame && structs[def.name] && tooClose(structs[def.name], ox, oy, def.minDistSame)) continue;
-            if (def.minDistHeart && tooClose(hearts, ox, oy, def.minDistHeart)) continue;
+            if (hitsReserved(ox, oy, size)) continue;
+            if (def.minDistSame && tooClose(structSet(def.name).list, ox, oy, def.minDistSame)) continue;
+            if (def.minDistHeart && tooClose(hearts.list, ox, oy, def.minDistHeart)) continue;
             var t = Vars.world.tile(ox, oy);
             if (t == null) continue;
             t.setNet(blk, c.team, 0);
             if (t.build == null) continue;
-            if (!structs[def.name]) structs[def.name] = [];
-            structs[def.name].push(t.pos());
+            setAdd(structSet(def.name), t.pos());
             return true;
         }
         return false;
     }
 
     function spendStep() {
-        if (hearts.length == 0 && countEmbryos() == 0) return; // без сердца ничего не строим
+        if (hearts.list.length == 0 && embryos.list.length == 0) return; // без сердца ничего не строим
         var i;
 
         // 1) постройки по списку
@@ -570,34 +643,36 @@
 
         // 2) зародыш -> сердце (первый, который доступен)
         if (buildPts >= CFG.heartCost) {
-            for (var k in embryos) {
-                if (matureEmbryo(Number(k))) { buildPts -= CFG.heartCost; break; }
+            var list = embryos.list.slice(); // список меняется во время обхода
+            for (i = 0; i < list.length; i++) {
+                if (matureEmbryo(list[i])) { buildPts -= CFG.heartCost; break; }
             }
         }
 
         // 3) новый зародыш
-        if (buildPts >= CFG.embryoCost && hearts.length > 0 &&
-            hearts.length + countEmbryos() < CFG.maxHearts) {
-            var h = Vars.world.build(hearts[(Math.random() * hearts.length) | 0]);
+        if (buildPts >= CFG.embryoCost && hearts.list.length > 0 &&
+            hearts.list.length + embryos.list.length < CFG.maxHearts) {
+            var h = Vars.world.build(hearts.list[(Math.random() * hearts.list.length) | 0]);
             if (h != null && h.block === B.heart && trySpawnEmbryo(h)) buildPts -= CFG.embryoCost;
         }
     }
 
     // ===== РЕГЕНЕРАЦИЯ И ПРОБУЖДЕНИЕ =====
     function regenStep() {
-        var n = all.length;
-        if (n == 0) return;
-        var per = Math.ceil(n / CFG.regenInterval);
-        for (var i = 0; i < per && all.length > 0; i++) {
-            if (regenCursor >= all.length) regenCursor = 0;
-            var pos = all[regenCursor];
+        // дробный накопитель: ровно один обход за regenInterval тиков
+        regenAcc += all.list.length / CFG.regenInterval;
+        var per = Math.floor(regenAcc);
+        regenAcc -= per;
+
+        for (var i = 0; i < per && all.list.length > 0; i++) {
+            if (regenCursor >= all.list.length) regenCursor = 0;
+            var pos = all.list[regenCursor];
             var b = Vars.world.build(pos);
             if (b == null || kindOf(b.block) == null) {
-                all[regenCursor] = all[all.length - 1];
-                all.pop();
-                forget(pos);
+                forget(pos); // на это место встаёт последний элемент, курсор не двигаем
                 continue;
             }
+            regenCursor++;
 
             // застывшая клетка просыпается: урон, свободное место рядом или чужая постройка
             if (b.block === B.dead) {
@@ -605,21 +680,20 @@
                 if (hurt || (Math.random() < CFG.wakeChance && (ringFree(b).length > 0 || enemyNear(b)))) {
                     var frac = b.health / b.maxHealth, tt = b.tile, tm = b.team;
                     tt.setNet(B.cell, tm, 0);
-                    if (tt.build != null) tt.build.health = tt.build.maxHealth * frac;
-                    active.push(pos);
-                    regenCursor++;
+                    if (tt.build != null) {
+                        tt.build.health = tt.build.maxHealth * frac;
+                        setAdd(active, pos);
+                    }
                     continue;
                 }
             }
 
             var ch = chilled[pos];
             if (ch !== undefined) {
-                if (ch > tick) { regenCursor++; continue; }
+                if (ch > tick) continue;
                 delete chilled[pos];
             }
-            var maxHp = b.block.health;
-            if (b.health < maxHp) b.heal(maxHp * CFG.regenPercent);
-            regenCursor++;
+            if (b.health < b.maxHealth) b.heal(b.maxHealth * CFG.regenPercent);
         }
     }
 
@@ -628,7 +702,7 @@
     try {
         Events.on(EventType.BuildDamageEvent, function (e) {
             try {
-                if (!ready) return;
+                if (!ready || Vars.net.client()) return;
                 var b = e.build;
                 if (b == null || kindOf(b.block) == null) return;
                 var src = e.source;
@@ -661,16 +735,22 @@
         ready = false;
         reset();
         failed = 0;
+        var myGeneration = ++generation;
         Time.run(45, function () {
+            if (myGeneration !== generation) return; // карту успели сменить
             try {
                 if (!loadBlocks()) { err("блоки не найдены, проверь имена (ignotus-bio-*)"); return; }
+                checkConfig();
+                mapW = Vars.world.width();
+                mapH = Vars.world.height();
+                loadPoints();
                 scanFloorHeat();
                 rebuildHeat([]);   // тепло пола нужно до регистрации клеток
                 scan();
                 scanTiles();
                 ready = true;
-                log("запущено: сердец " + hearts.length + ", построек массы " + all.length +
-                    ", точек тепла " + heatX.length);
+                log("запущено: сердец " + hearts.list.length + ", построек массы " + all.list.length +
+                    ", тёплых тайлов пола " + floorHeatX.length);
             } catch (e) { err("старт: " + e); }
         });
     });
@@ -681,7 +761,7 @@
         if (!Vars.state.isGame() || Vars.state.isPaused()) return;
         tick++;
         try {
-            if (tick % 60 == 0) { incomeStep(); spendStep(); }
+            if (tick % 60 == 0) { incomeStep(); spendStep(); savePoints(); }
             if (tick % CFG.growInterval == 0) growStep();
             regenStep();
             if (tick % CFG.scanInterval == 0) scan();

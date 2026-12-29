@@ -1,0 +1,30 @@
+type: UnitFactory
+size: 3
+health: 400
+category: units
+requirements: [
+    {item: debris, amount: 60}
+    {item: stannum, amount: 20}
+    {item: redcozem, amount: 35}
+    {item: babbit, amount: 15}
+]
+research: core-svalka
+localizedName: "Конструктор дронов"
+description: "делает дроны, в основном камикадзе."
+name: dron-constructor
+researchCostMultiplier: 0.3
+itemCapacity: 300
+plans: [
+  {
+    unit: fpv-dryn
+    requirements: [
+      redcozem/10
+      babbit/15
+    ]
+    time: 600
+  }
+]
+
+consumes: {
+  power: 3
+}

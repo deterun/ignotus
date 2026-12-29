@@ -1,0 +1,33 @@
+type: UnitFactory
+size: 3
+health: 400
+category: units
+requirements: [
+    {item: debris, amount: 120}
+    {item: stannum, amount: 40}
+    {item: redcozem, amount: 35}
+]
+research: core-svalka
+localizedName: "Конструктор плоти"
+description: "нужен для создания игнотусянцев"
+name: ignot-constructor
+researchCostMultiplier: 0.3
+itemCapacity: 300
+liquidCapacity: 500
+plans: [
+  {
+    unit: ignot-unit
+    requirements: [
+      redcozem/15
+      prax/30
+    ]
+    time: 900
+  }
+]
+
+consumes: {
+  power: 2.5
+  liquids: [
+    kam/0.2
+  ]
+}
