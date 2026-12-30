@@ -4,7 +4,7 @@ localizedName: "БЛЖ"
 name: kam-floor
 isLiquid: true
 liquidDrop: kam
-drownTime: 500
+drownTime: 300
 cacheLayer: tar
 floating: true
 variants: 1

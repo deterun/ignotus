@@ -1,0 +1,111 @@
+type: mech
+name: ignot-unit-V2
+localizedName: копьеносец
+description: Игнотусянец обученный бою с щитом и копьём, самый смертоносный воин который ничего не умеет.
+details: как сделать максимально опасного воина который ничего не умеет. /n берем простого крестьянина который вообще ничего не умеет и мы его обучаем работать с копьем там две недели все /n отправляем на войну крестьянин с копьем затыкает кого угодно.
+health: 500
+speed: 1.35
+drag: 0.14
+hitSize: 11
+range: 160
+research: {
+	parent: ignot-unit
+	planet: ignotus-planet
+	requiresUnlock: true
+}
+abilities: [
+  {
+    type: ShieldArcAbility
+    #region: ignot-unit-shield
+    radius: 10
+    angle: 90
+    angleOffset: 0
+    width: 4
+    y: 2
+    whenShooting: true
+    max: 350
+    regen: 0.3
+    cooldown: 300
+  }
+]
+
+canBoost: false
+mechFrontSway: 0.45
+mechSideSway: 0.25
+
+weapons: [
+  {
+    name: fist-left
+    top: false
+    mirror: false
+    alternate: false
+    rotate: false
+    x: -3.5
+    y: 1
+    reload: 22
+    shootCone: 45
+    inaccuracy: 0
+    recoil: 1.0
+    recoilTime: 16
+    shootSound: bang
+    range: 8
+    targetInterval: 5
+    targetSwitchInterval: 10
+    bullet: {
+      type: BasicBulletType
+      damage: 56
+      speed: 3.5
+      lifetime: 2.2
+      width: 1
+      height: 1
+      shrinkY: 0
+      pierce: true
+      pierceBuilding: true
+      knockback: 2.4
+      hitEffect: hitBulletColor
+      despawnEffect: none
+      smokeEffect: none
+      shootEffect: none
+      hitColor: ffd27d
+    }
+  }
+  {
+    name: spear
+    top: false
+    mirror: false
+    alternate: false
+    rotate: false
+    x: 3.5
+    y: 1.1
+    reload: 55
+    shootCone: 30
+    inaccuracy: 3
+    recoil: -1.5
+    recoilTime: 40
+    shootSound: artillery
+    range: 110
+    targetInterval: 10
+    targetSwitchInterval: 15
+    bullet: {
+      type: BasicBulletType
+      name: spear
+      frontregion: spear
+      backregion: spear
+      damage: 60
+      splashDamage: 25
+      splashDamageRadius: 16
+      speed: 4.5
+      lifetime: 26
+      width: 7
+      height: 7
+      spin: 6
+      knockback: 1.8
+      frontColor: 9c958c
+      backColor: 6e6860
+      hitEffect: flakExplosion
+      despawnEffect: flakExplosion
+      smokeEffect: none
+      shootEffect: shootSmall
+    }
+  }
+]

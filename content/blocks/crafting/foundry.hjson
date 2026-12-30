@@ -11,7 +11,7 @@ localizedName: "Плавильня"
 description: "из олова и праха делает баббитик"
 name: foundry
 researchCostMultiplier: 0.3
-craftTime: 30
+craftTime: 120
 warmupSpeed: 0.01
 itemCapacity: 30
 consumes: {

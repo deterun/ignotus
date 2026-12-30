@@ -1,0 +1,48 @@
+type: naval
+name: dron-plot
+localizedName: плот с дроном
+description: уэээуэ???
+
+health: 200
+speed: 0.9
+hitSize: 16
+armor: 2
+omniMovement: false
+rotateSpeed: 2.5
+
+// Чтобы он сам плыл к вражескому ядру
+controller: GroundAI
+
+weapons: [
+  {
+    name: raft-ram
+    reload: 1
+    shootOnDeath: true
+    mirror: false
+    x: 0
+    y: 0
+    range: 24
+    shootCone: 360
+    bullet: {
+      type: BombBulletType
+      killShooter: true
+      damage: 20
+      splashDamage: 20
+      splashDamageRadius: 24
+      instantDisappear: true
+      hitEffect: explosion
+      despawnEffect: none
+      shootEffect: none
+    }
+  }
+]
+
+abilities: [
+  {
+    type: SpawnDeathAbility
+    unit: fpv-dryn
+    amount: 2
+    spread: 12
+    faceOutwards: true
+  }
+]

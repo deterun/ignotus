@@ -1,13 +1,13 @@
 type: mech
-name: fist-brawler
-localizedName: Жирный игнотусянец
-description: тупой, жирный и, эээ, хз как ещё живет.
-
-health: 500
+name: ignot-unit
+localizedName: метатель
+description: Игнотусянец который метает камни и бьет рукой, мясо для штурма.
+details: Упс, прошу прощения, царство животных.\n Похоже, я только что научился кидать \n ЧЕРТОВ КАМЕНЬ. ПОЛАГАЮ, ВСЯ ВАША \n ЭВОЛЮЦИОННАЯ ГОНКА ВООРУЖЕНИЙ ПОШЛА \n НАСМАРКУ. \n Теперь это моя планета.
+health: 250
 speed: 1.35
 drag: 0.14
 hitSize: 11
-
+range: 160
 research: {
 	parent: igno-constructor
 	planet: ignotus-planet
@@ -23,7 +23,7 @@ weapons: [
     name: fist-left
     top: false
     mirror: false
-    alternate: true
+    alternate: false
     rotate: false
     x: -3.5
     y: 1
@@ -31,6 +31,7 @@ weapons: [
     shootCone: 45
     inaccuracy: 0
     recoil: 1.0
+    recoilTime: 16
     shootSound: bang
     range: 8
     targetInterval: 5
@@ -54,38 +55,39 @@ weapons: [
     }
   }
   {
-    name: fist-right
+    name: ignotus-rock
     top: false
     mirror: false
-    alternate: true
+    alternate: false
     rotate: false
     x: 3.5
-    y: 1
-    reload: 12
-    delay: 11
-    shootCone: 45
-    inaccuracy: 0
-    recoil: 0.5
-    shootSound: bang
-    range: 8
-    targetInterval: 5
-    targetSwitchInterval: 10
+    y: 1.1
+    reload: 55
+    shootCone: 30
+    inaccuracy: 3
+    recoil: -1.5
+    recoilTime: 40
+    shootSound: artillery
+    range: 110
+    targetInterval: 10
+    targetSwitchInterval: 15
     bullet: {
       type: BasicBulletType
-      damage: 42
-      speed: 3.5
-      lifetime: 2.2
-      width: 1
-      height: 1
-      shrinkY: 0
-      pierce: true
-      pierceBuilding: true
-      knockback: 2.4
-      hitEffect: hitBulletColor
-      despawnEffect: none
+      damage: 15
+      splashDamage: 18
+      splashDamageRadius: 16
+      speed: 4.5
+      lifetime: 26
+      width: 7
+      height: 7
+      spin: 6
+      knockback: 1.8
+      frontColor: 9c958c
+      backColor: 6e6860
+      hitEffect: flakExplosion
+      despawnEffect: flakExplosion
       smokeEffect: none
-      shootEffect: none
-      hitColor: ffd27d
+      shootEffect: shootSmall
     }
   }
 ]

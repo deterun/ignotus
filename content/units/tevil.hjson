@@ -1,0 +1,164 @@
+type: mech
+name: tevil
+localizedName: тевил
+description: Игнотусянец обученный бою с щитом и копьём, самый смертоносный воин который ничего не умеет.
+details: как сделать максимально опасного воина который ничего не умеет. /n берем простого крестьянина который вообще ничего не умеет и мы его обучаем работать с копьем там две недели все /n отправляем на войну крестьянин с копьем затыкает кого угодно.
+health: 500000
+speed: 1.35
+drag: 0.14
+range: 600
+research: {
+	parent: ignot-unit
+	planet: ignotus-planet
+	requiresUnlock: true
+}
+abilities: [
+  {
+    type: ShieldArcAbility
+    #region: ignot-unit-shield
+    radius: 100
+    angle: 90
+    angleOffset: 0
+    width: 4
+    y: 2
+    whenShooting: true
+    max: 350000
+    regen: 0.5
+    cooldown: 300
+  }
+]
+
+canBoost: false
+mechFrontSway: 0.45
+mechSideSway: 0.25
+
+weapons: [
+  {
+    name: fist-left
+    top: false
+    mirror: true
+    alternate: false
+    rotate: true
+    x: -14
+    y: 7
+    reload: 1
+    shootCone: 45
+    inaccuracy: 0
+    recoil: 1.0
+    recoilTime: 16
+    shootSound: bang
+    range: 800
+    targetInterval: 5
+    targetSwitchInterval: 10
+    bullet: {
+      type: BasicBulletType
+      damage: 250
+      speed: 3.5
+      lifetime: 2.2
+      width: 1
+      height: 1
+      shrinkY: 0
+      pierce: true
+      pierceBuilding: true
+      knockback: 2.4
+      hitEffect: hitBulletColor
+      despawnEffect: none
+      smokeEffect: none
+      shootEffect: none
+      hitColor: ffd27d
+    }
+  }
+  {
+    name: spear
+    top: false
+    mirror: true
+    alternate: false
+    rotate: true
+    x: -14
+    y: 7
+    reload: 2
+    shootCone: 30
+    inaccuracy: 3
+    recoil: -1.5
+    recoilTime: 40
+    shootSound: artillery
+    range: 800
+    targetInterval: 10
+    targetSwitchInterval: 15
+    bullet: {
+      type: BasicBulletType
+      name: spear
+      frontregion: spear
+      backregion: spear
+      damage: 150
+      splashDamage: 25
+      splashDamageRadius: 16
+      speed: 4.5
+      lifetime: 26
+      width: 7
+      height: 7
+      spin: 6
+      knockback: 1.8
+      frontColor: 9c958c
+      backColor: 6e6860
+      hitEffect: flakExplosion
+      despawnEffect: flakExplosion
+      smokeEffect: none
+      shootEffect: shootSmall
+    }
+  }
+  {
+    name: tevil-beam
+    top: false
+    mirror: true
+    alternate: false
+    rotate: true
+    x: 5
+    y: 30
+    reload: 2
+    shootCone: 30
+    inaccuracy: 3
+    recoil: -1.5
+    recoilTime: 40
+    shootSound: artillery
+    range: 800
+    targetInterval: 10
+    targetSwitchInterval: 15
+    bullet: {
+        type: ContinuousFlameBulletType
+    speed: 10
+    damage: 100
+    lifetime: 100
+    #colors: 6b0a0a, 8f0d0d, d24a4a
+    smokeColor: "727272"
+    width: 5
+    hitSize: 13
+    pierce: true
+    pierceCap: 8
+    hitEffect: {
+      type: WaveEffect
+      lifetime: 10
+      sizeFrom: 5
+      sizeTo: 0
+      colorFrom: "357db8"
+      colorTo: "ffaa0000"
+  }
+  despawnEffect: {
+      type: WaveEffect
+      lifetime: 10
+      sizeFrom: 5
+      sizeTo: 0
+      colorFrom: "666666"
+      colorTo: "66666600"
+    }
+    status: burning
+    statusDuration: 120
+    shake: 2
+    loopSound: flame
+    }
+  }
+]
+
+
+
+

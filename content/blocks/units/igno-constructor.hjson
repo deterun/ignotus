@@ -22,6 +22,15 @@ plans: [
       prax/30
     ]
     time: 900
+  },
+  {
+    unit: ignot-unit-V2
+    requirements: [
+      redcozem/40
+      prax/120
+      drevoplast/25
+    ]
+    time: 1200
   }
 ]
 

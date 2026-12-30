@@ -1,0 +1,48 @@
+type: naval
+name: ignot-plot-V2
+localizedName: Плот копьеносца
+description: копьеносец на плоту, возможно с пушкой.
+
+health: 400
+speed: 0.9
+hitSize: 16
+armor: 2
+omniMovement: false
+rotateSpeed: 2.5
+
+// Чтобы он сам плыл к вражескому ядру
+controller: GroundAI
+
+weapons: [
+  {
+    name: raft-ram
+    reload: 1
+    shootOnDeath: true
+    mirror: false
+    x: 0
+    y: 0
+    range: 24
+    shootCone: 360
+    bullet: {
+      type: BombBulletType
+      killShooter: true
+      damage: 0
+      splashDamage: 20
+      splashDamageRadius: 24
+      instantDisappear: true
+      hitEffect: explosion
+      despawnEffect: none
+      shootEffect: none
+    }
+  }
+]
+
+abilities: [
+  {
+    type: SpawnDeathAbility
+    unit: ignot-unit-V2
+    amount: 1
+    spread: 12
+    faceOutwards: true
+  }
+]
