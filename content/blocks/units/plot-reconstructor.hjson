@@ -1,0 +1,35 @@
+type: Reconstructor
+name: plot-reconstructor
+localizedName: плотостройщик
+description: садит юнитов на плот
+
+size: 3
+hasPower: true
+hasItems: true
+constructTime: 300
+liquidCapacity: 0
+
+consumes: {
+  power: 0.5
+  items: {
+    items: [
+      drevoplast/40
+      redcozem/10
+    ]
+  }
+}
+
+upgrades: [
+  [ignot-unit, ignot-plot]
+  [ignot-unit-V2, ignot-plot-V2]
+  [fpv-dryn, dron-plot]
+]
+
+requirements: [
+  debris/120
+  redcozem/30
+  drevoplast/60
+]
+
+category: units
+research: igno-constuctor

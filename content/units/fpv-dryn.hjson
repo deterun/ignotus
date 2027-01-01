@@ -48,7 +48,7 @@ weapons: [
             collidesAir: true
             rangeOverride: 30
             splashDamageRadius: 48
-            splashDamage: 50
+            splashDamage: 150
             buildingDamageMultiplier: 2
             killShooter: true
         }

@@ -20,6 +20,6 @@ consumes: {
     items:[
         drevoplast/1
     ]
-    power: 0.2
+    power: 0.1
     }
-outputLiquid: ethanol/3
+outputLiquid: ethanol/5

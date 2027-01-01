@@ -18,7 +18,7 @@ plans: [
   {
     unit: ignot-unit
     requirements: [
-      redcozem/15
+      redcozem/5
       prax/30
     ]
     time: 900

@@ -18,8 +18,8 @@ plans: [
   {
     unit: fpv-dryn
     requirements: [
-      redcozem/10
-      babbit/15
+      redcozem/8
+      babbit/5
     ]
     time: 600
   }
